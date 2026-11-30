@@ -8,7 +8,10 @@ module RecordingStudioTermsAndConditions
       FORBIDDEN = "You're not allowed to do this action"
 
       def authorize!(context, role)
-        return if Access.authorized_on_admin_root?(context, role)
+        return if context.access_grant&.authorized?(
+          recording: RecordingStudioAccessible.admin_root,
+          role: role
+        )
 
         raise RecordingStudioApi::AuthorizationError, FORBIDDEN
       end

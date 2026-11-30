@@ -22,7 +22,7 @@ No Terms schema change. Pin `0.27.0`.
 
 Authoring that reads unreleased copy (`terms_outline`, `terms_section`, `terms_clause`, `terms_changes`, `terms_preview`) needs an admin. Every Terms write (`terms_create`, `terms_update`, section and clause writes) and `terms_release` needs an admin. `terms_documents` still needs view.
 
-A role refusal returns `You're not allowed to do this action`. Grant ops MCP clients Accessible `:admin` on the admin root if they author Terms. Edit users lose draft reads, create, update, outline writes, and release.
+A role refusal returns `You're not allowed to do this action`. A host that raises the role with `capability_action_roles` gets Recording Studio API's refusal wording instead. Grant ops MCP clients Accessible `:admin` on the admin root if they author Terms, and keep the token owner at `:admin` there too. The token takes the lower of its role and its owner's role. Edit users lose draft reads, create, update, outline writes, and release.
 
 `terms_release` refuses when a section has no clauses. The message names each empty heading. Add a clause or remove the section. Empty sections are not skipped or deleted.
 

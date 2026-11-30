@@ -19,6 +19,14 @@ class ApiAccessTest < Minitest::Test
     refute_includes accessible, "site_admin_recording_resolver"
     refute_includes initializer, "kept_sql"
     refute_includes accessible, "kept_sql"
+
+    handlers = File.read(
+      File.expand_path("../lib/recording_studio_terms_and_conditions/api/admin_handlers.rb", __dir__)
+    )
+    assert_includes handlers, "context.access_grant"
+    assert_includes handlers, "authorized?"
+    assert_includes handlers, "RecordingStudioAccessible.admin_root"
+    refute_includes source, "RecordingStudioAccessible.admin?"
   end
 
   def test_access_resolver_returns_the_admin_root

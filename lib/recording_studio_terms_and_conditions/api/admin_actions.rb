@@ -14,9 +14,9 @@ module RecordingStudioTermsAndConditions
                                    kind: string_field("Optional kind filter", required: false, enum: %w[terms_and_condition privacy_policy])
                                  }),
           terms_create: entry(:post, Create, "Terms - Create", "Create a Terms document.",
-                              include_terms_id: false, description: create_description, fields: create_fields),
+                              role: :view, include_terms_id: false, description: create_description, fields: create_fields),
           terms_update: entry(:post, Update, "Terms - Update", "Update a Terms document.",
-                              description: update_description, fields: update_fields),
+                              role: :view, description: update_description, fields: update_fields),
           terms_outline: entry(:get, OutlineAction, "Terms - Outline", "Read the numbered outline.",
                                description: outline_description),
           terms_section: entry(:get, SectionAction, "Terms - Section", "Read one section.",

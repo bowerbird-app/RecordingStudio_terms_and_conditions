@@ -66,6 +66,47 @@ class TermsAdminAuthoringRolesTest < ActionDispatch::IntegrationTest
     assert_empty gear.fetch("clauses")
   end
 
+  test "an admin token is refused when its owner is view or edit" do
+    token, = token_for(@admin_root, role: :admin, api: :operations)
+
+    %i[view edit].each do |owner_role|
+      set_access_role!(@admin_root, @owner, owner_role)
+      call(:get, "#{OPERATIONS}#{admin_root_path}/actions/terms_outline", token, { terms_id: @terms_id })
+      assert_role_refusal
+      call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_section", token, {
+             terms_id: @terms_id, heading: "Denied"
+           })
+      assert_role_refusal
+    end
+  end
+
+  test "an admin token is refused when its owner has no access" do
+    token, = token_for(@admin_root, role: :admin, api: :operations)
+    revoke_actor_access!(@admin_root, @owner)
+
+    call(:get, "#{OPERATIONS}#{admin_root_path}/actions/terms_outline", token, { terms_id: @terms_id })
+    assert_out_of_scope
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_section", token, {
+           terms_id: @terms_id, heading: "Denied"
+         })
+    assert_out_of_scope
+  end
+
+  test "an admin token on another workspace cannot author on the admin root" do
+    workspace = Workspace.create!(name: "Other #{SecureRandom.hex(4)}")
+    other_root = RecordingStudio.create_root_recording!(workspace, actor: recording_write_actor)
+    ensure_held_admin_on!(other_root, held_access_admin)
+    grant!(other_root, @owner, :admin, held_access_admin)
+    token, = token_for(other_root, role: :admin, api: :operations)
+
+    call(:get, "#{OPERATIONS}#{admin_root_path}/actions/terms_outline", token, { terms_id: @terms_id })
+    assert_out_of_scope
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_section", token, {
+           terms_id: @terms_id, heading: "Denied"
+         })
+    assert_out_of_scope
+  end
+
   private
 
   def assert_role_matrix(name, verb, params, mutate: false)
@@ -167,6 +208,54 @@ class TermsAdminAuthoringRolesTest < ActionDispatch::IntegrationTest
     @extra_section_id = extra_section_id
     @extra_clause_id = extra_clause_id
     [terms_id, section_id, clause_id, extra_section_id, extra_clause_id]
+  end
+
+  def set_access_role!(recording, actor, role)
+    access_recording = actor_access_recording(recording, actor)
+    with_access_management do
+      result = RecordingStudioAccessible.update_access(
+        recording: recording,
+        access_recording: access_recording,
+        role: role,
+        manager_actor: held_access_admin,
+        allow_last_admin_removal: true
+      )
+      raise result.error if result.respond_to?(:failure?) && result.failure?
+    end
+  end
+
+  def revoke_actor_access!(recording, actor)
+    access_recording = actor_access_recording(recording, actor)
+    return unless access_recording
+
+    with_access_management do
+      result = RecordingStudioAccessible.revoke_access(
+        recording: recording,
+        access_recording: access_recording,
+        manager_actor: held_access_admin,
+        allow_last_admin_removal: true
+      )
+      raise result.error if result.respond_to?(:failure?) && result.failure?
+    end
+  end
+
+  def actor_access_recording(recording, actor)
+    RecordingStudioAccessible.access_recordings_for_actor(recording: recording, actor: actor).first
+  end
+
+  def assert_out_of_scope
+    assert_response :not_found, response.body
+    assert_equal "not_found", json.dig("error", "code")
+    assert_equal "Resource was not found in this API scope", json.dig("error", "message")
+  end
+
+  def with_access_management
+    configuration = RecordingStudioAccessible.configuration
+    original = configuration.access_management_authorizer
+    configuration.access_management_authorizer = ->(**) { true }
+    yield
+  ensure
+    configuration.access_management_authorizer = original if configuration && original
   end
 
   def admin_root_path

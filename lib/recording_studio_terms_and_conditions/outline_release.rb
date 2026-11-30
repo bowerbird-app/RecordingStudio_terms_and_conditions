@@ -5,8 +5,9 @@ module RecordingStudioTermsAndConditions
     class << self
       def release(terms_recording, actor:, title: nil)
         seed_recording!(terms_recording, actor: actor)
-        refuse_empty_sections!(terms_recording)
         raise Unchanged, Copy.t("errors.unchanged") unless unreleased?(terms_recording, title: title)
+
+        refuse_empty_sections!(terms_recording)
 
         publish_release(terms_recording, actor, release_title(terms_recording, title))
       end

@@ -30,9 +30,15 @@ module RecordingStudioTermsAndConditions
 
       def authorized_on_admin_root?(context, role)
         actor = actor_for(context)
-        return false if actor.blank? || !defined?(RecordingStudioAccessible)
+        recording = admin_root_recording
+        return false if actor.blank? || recording.blank?
+        return false unless defined?(RecordingStudioAccessible)
 
-        RecordingStudioAccessible.admin?(actor: actor, role: role)
+        RecordingStudioAccessible.authorized?(
+          actor: actor,
+          recording: recording,
+          role: role
+        )
       end
     end
   end
