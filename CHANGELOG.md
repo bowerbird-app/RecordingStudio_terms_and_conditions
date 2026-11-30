@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every Staff Admin write (create, update, section and clause add / edit / move / remove) and release now needs an admin. Edit grants that used to write or release are refused.
 - A role refusal returns `You're not allowed to do this action` (`errors.not_allowed`) for Staff Admin HTML and operations authoring.
 
+### Security
+- Dummy and gem lockfiles bump `websocket-driver` to `0.9.1` (`GHSA-pf93-24xc-xgxc`).
+
 ### Upgrade notes (0.27.0 → 0.28.0)
 - No Terms migration. Pin `0.28.0`.
 - Hosts that gave staff Accessible `:edit` on the admin root can no longer open draft Terms screens, who-agreed screens, or write Terms in Admin HTML. Grant `:admin` for authoring. `:view` can still open the Terms listing.
