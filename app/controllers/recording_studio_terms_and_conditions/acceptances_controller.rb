@@ -79,7 +79,8 @@ module RecordingStudioTermsAndConditions
     end
 
     def agree_path?(path)
-      location = Pathname.new(URI.parse(path.to_s).path.to_s).cleanpath.to_s.chomp("/")
+      decoded = CGI.unescape(URI.parse(path.to_s).path.to_s)
+      location = Pathname.new(decoded).cleanpath.to_s.chomp("/")
       location.casecmp?(acceptance_path.chomp("/"))
     rescue URI::InvalidURIError
       false

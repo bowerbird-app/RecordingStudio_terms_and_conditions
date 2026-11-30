@@ -149,6 +149,14 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/"
   end
 
+  test "continue treats a percent-encoded dotted agree return_to as root" do
+    agree = recording_studio_terms_and_conditions.acceptance_path
+    post recording_studio_terms_and_conditions.acceptance_path,
+         params: { return_to: "#{agree}/%2E%2E/acceptance" }
+
+    assert_redirected_to "/"
+  end
+
   test "continue rejects off-site and unsafe return_to values and falls back to root" do
     [
       "//evil.com",

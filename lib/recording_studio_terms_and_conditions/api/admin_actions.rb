@@ -187,7 +187,7 @@ module RecordingStudioTermsAndConditions
       def with_terms_id(fields, include_terms_id: true)
         return fields unless include_terms_id
 
-        fields.merge(terms_id: string_field("Terms document id on the shared library.", required: false))
+        fields.merge(terms_id: string_field("ID of the Terms document.", required: false))
       end
 
       def string_field(description, required: true, enum: nil)
