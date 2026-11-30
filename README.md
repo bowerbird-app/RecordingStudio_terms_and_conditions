@@ -187,9 +187,13 @@ Add [Recording Studio Internationalization](https://github.com/bowerbird-app/Rec
 
 Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English for now.
 
+## Upgrading from 0.26.1
+
+Bump to **0.26.2**. No Terms schema change. Terms MCP tools document under a Terms group. Continue after Agree still follows a same-host `return_to`, including a retry of a re-rendered failed Continue, not a fresh reload of the Agree page. Percent-decoded `//`, backslash, control characters, `/javascript:`, and a dotted path that is the Agree page fall back to home. No host wiring change.
+
 ## Upgrading from 0.26.0
 
-Bump to **0.26.1**. No Terms schema change. Continue after Agree copies the stored return path onto the form and clears the session on the Agree page, then follows that field when it is a same-host URL (relative path or absolute URL on the same host), including a retry. It falls back to home otherwise, or when the URL points back at the Agree page. No host wiring change.
+Bump to **0.26.1**. No Terms schema change. Continue after Agree copies the stored return path onto the form and clears the session on the Agree page, then follows that field when it is a same-host URL (relative path or absolute URL on the same host), including a retry of a re-rendered failed Continue, not a fresh reload of the Agree page. It falls back to home otherwise, or when the URL points back at the Agree page. No host wiring change.
 
 ## Upgrading from 0.25.1
 

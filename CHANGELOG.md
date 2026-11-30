@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-11-30
+
+### Added
+- Terms capability actions document as OpenAPI tag `Terms` with `tag.group` `Terms`, so public and operations MCP docs put them under a Terms group instead of Overview.
+
+### Fixed
+- Continue after Agree also rejects a return path whose percent-decoded form contains `//` or a backslash, a path with control characters, or a path that starts `/javascript:`. Dotted segments are normalized before treating a path as the Agree page.
+
+### Upgrade notes (0.26.1 → 0.26.2)
+- No Terms migration. Pin `0.26.2`. No host wiring change. MCP docs group Terms tools under Terms.
+
 ## [0.26.1] - 2026-11-28
 
 ### Fixed
@@ -844,7 +855,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...HEAD
+[0.26.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.25.1...v0.26.0
 [0.25.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.25.0...v0.25.1

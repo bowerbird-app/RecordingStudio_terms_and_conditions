@@ -118,7 +118,9 @@ module RecordingStudioTermsAndConditions
           {
             title: spec.fetch(:title),
             summary: spec.fetch(:summary),
-            description: spec.fetch(:description)
+            description: spec.fetch(:description),
+            tags: ["Terms"],
+            tag: { group: "Terms" }
           }
         end
       end

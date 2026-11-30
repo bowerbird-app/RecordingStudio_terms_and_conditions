@@ -131,6 +131,22 @@ class TermsApiTest < ActionDispatch::IntegrationTest
     assert_match(/already registered/, error.message)
   end
 
+  test "public and admin action openapi tags group Terms" do
+    expected_tags = ["Terms"]
+    RecordingStudioTermsAndConditions::Api::ACTIONS.keys.each do |name|
+      %i[public operations].each do |api|
+        action = RecordingStudioApi.capability_action(name, api: api)
+        assert_equal expected_tags, action.openapi.fetch(:tags), "#{name} on #{api}"
+        assert_equal "Terms", action.openapi.fetch(:tag).fetch(:group), "#{name} on #{api}"
+      end
+    end
+    RecordingStudioTermsAndConditions::Api::AdminActions.definitions.keys.each do |name|
+      action = RecordingStudioApi.capability_action(name, api: :operations)
+      assert_equal expected_tags, action.openapi.fetch(:tags), "#{name} on operations"
+      assert_equal "Terms", action.openapi.fetch(:tag).fetch(:group), "#{name} on operations"
+    end
+  end
+
   private
 
   def user(name)
