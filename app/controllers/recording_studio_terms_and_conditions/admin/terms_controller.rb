@@ -73,7 +73,7 @@ module RecordingStudioTermsAndConditions
       def release
         released = Outline.release(terms_recording, actor: current_admin_actor, title: params.dig(:terms, :title))
         redirect_to admin_term_path(released), notice: "Released. People will need to agree to this version."
-      rescue Outline::Unchanged => e
+      rescue Outline::Unchanged, Outline::Empty => e
         redirect_to admin_term_path(terms_recording), alert: e.message
       end
 

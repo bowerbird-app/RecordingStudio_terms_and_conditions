@@ -45,6 +45,9 @@ class LocalesTest < Minitest::Test
       assert_equal "Those terms aren't live. Refresh and agree to the current ones.", Copy.t("flashes.not_live")
       assert_equal "Only live terms can be accepted.", Copy.t("errors.not_live")
       assert_equal "Tick the box if you agree.", Copy.t("errors.must_agree")
+      assert_equal "No changes to release", Copy.t("errors.unchanged")
+      assert_equal "These sections have no clauses: Gear, Rooms",
+                   Copy.t("errors.empty_sections", headings: "Gear, Rooms")
     end
   end
 

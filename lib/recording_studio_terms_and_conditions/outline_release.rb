@@ -7,10 +7,27 @@ module RecordingStudioTermsAndConditions
         seed_recording!(terms_recording, actor: actor)
         raise Unchanged, Copy.t("errors.unchanged") unless unreleased?(terms_recording, title: title)
 
+        refuse_empty_sections!(terms_recording)
+
         publish_release(terms_recording, actor, release_title(terms_recording, title))
       end
 
       private
+
+      def refuse_empty_sections!(terms_recording)
+        headings = empty_section_headings(terms_recording)
+        return if headings.empty?
+
+        raise Empty, Copy.t("errors.empty_sections", headings: headings.join(", "))
+      end
+
+      def empty_section_headings(terms_recording)
+        sections(terms_recording).filter_map do |section|
+          next unless section.clauses.empty?
+
+          section.heading.presence || section.number
+        end
+      end
 
       def publish_release(terms_recording, actor, title)
         body = assemble(terms_recording)

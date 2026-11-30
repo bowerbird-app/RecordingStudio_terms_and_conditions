@@ -23,6 +23,7 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
     grant!(@admin_root, @owner, :admin, held_access_admin)
     @edit_token, @edit_client = token_for(@admin_root, role: :edit, api: :operations)
     @view_token, @view_client = token_for(@admin_root, role: :view, api: :operations)
+    @admin_token, @admin_client = token_for(@admin_root, role: :admin, api: :operations)
   end
 
   teardown do
@@ -31,7 +32,7 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
 
   test "create drafts a document and seeds an outline" do
     kind = free_kind!
-    payload = call(:post, create_path, @edit_token, {
+    payload = call(:post, create_path, @admin_token, {
                      title: "Booth rules",
                      kind: kind,
                      body: "Keep the door shut."
@@ -48,46 +49,48 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
 
   test "create requires body" do
     kind = free_kind!
-    call(:post, create_path, @edit_token, { title: "No body", kind: kind })
+    call(:post, create_path, @admin_token, { title: "No body", kind: kind })
     assert_response :unprocessable_entity, response.body
     assert_equal "invalid_input", json.dig("error", "code")
   end
 
   test "create refuses a kind that is not terms or privacy" do
-    call(:post, create_path, @edit_token, { title: "G", kind: "garbage", body: "Body." })
+    call(:post, create_path, @admin_token, { title: "G", kind: "garbage", body: "Body." })
     assert_response :unprocessable_entity, response.body
   end
 
   test "create refuses when that kind already exists" do
     kind = free_kind!
-    call(:post, create_path, @edit_token, { title: "First", kind: kind, body: "One." })
+    call(:post, create_path, @admin_token, { title: "First", kind: kind, body: "One." })
     assert_response :success, response.body
 
-    call(:post, create_path, @edit_token, { title: "Second", kind: kind, body: "Two." })
+    call(:post, create_path, @admin_token, { title: "Second", kind: kind, body: "Two." })
     assert_response :unprocessable_entity, response.body
     assert_equal "invalid_input", json.dig("error", "code")
     assert_includes json.dig("error", "message"), "already exists"
   end
 
-  test "a view grant cannot create or update" do
+  test "a view or edit grant cannot create or update" do
     kind = free_kind!
-    created = call(:post, create_path, @edit_token, { title: "Quiet hours", kind: kind, body: "Shh." })
+    created = call(:post, create_path, @admin_token, { title: "Quiet hours", kind: kind, body: "Shh." })
     assert_response :success, response.body
 
-    call(:post, create_path, @view_token, { title: "Nope", kind: kind, body: "No." })
-    assert_forbidden_not_allowed
+    [@view_token, @edit_token].each do |token|
+      call(:post, create_path, token, { title: "Nope", kind: kind, body: "No." })
+      assert_role_refusal
 
-    call(:post, update_path, @view_token, { terms_id: created.dig("document", "id"), title: "Renamed" })
-    assert_forbidden_not_allowed
+      call(:post, update_path, token, { terms_id: created.dig("document", "id"), title: "Renamed" })
+      assert_role_refusal
+    end
   end
 
   test "terms_update refuses a new title on an outlined live document" do
     kind = free_kind!
-    created = call(:post, create_path, @edit_token, { title: "Live title", kind: kind, body: "Hello world." })
+    created = call(:post, create_path, @admin_token, { title: "Live title", kind: kind, body: "Hello world." })
     assert_response :success, response.body
     draft_id = created.dig("document", "id")
 
-    released = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @edit_token, { terms_id: draft_id })
+    released = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @admin_token, { terms_id: draft_id })
     assert_response :success, response.body
     live_id = released.dig("release", "id")
     live = RecordingStudio::Recording.find(live_id)
@@ -97,7 +100,7 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
     before_count = RecordingStudioTermsAndConditions::Acceptance.where(terms_recording_id: live.id).count
     before_ids = terms_ids_on_library
 
-    call(:post, update_path, @edit_token, { terms_id: live_id, title: "Renamed live" })
+    call(:post, update_path, @admin_token, { terms_id: live_id, title: "Renamed live" })
     assert_response :unprocessable_entity, response.body
     assert_equal "invalid_input", json.dig("error", "code")
     assert_equal "This Terms document has an outline. Edit a section or a clause, then release.",
@@ -112,20 +115,20 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
 
   test "terms_update with a non-Terms or missing id is not found" do
     kind = free_kind!
-    created = call(:post, create_path, @edit_token, { title: "S", kind: kind, body: "Body." })
+    created = call(:post, create_path, @admin_token, { title: "S", kind: kind, body: "Body." })
     assert_response :success, response.body
     section_id = created.dig("outline", "sections", 0, "id")
 
-    call(:post, update_path, @edit_token, { terms_id: section_id, title: "Hijack" })
+    call(:post, update_path, @admin_token, { terms_id: section_id, title: "Hijack" })
     assert_response :not_found
 
-    call(:post, update_path, @edit_token, { terms_id: SecureRandom.uuid, title: "Missing" })
+    call(:post, update_path, @admin_token, { terms_id: SecureRandom.uuid, title: "Missing" })
     assert_response :not_found
   end
 
   test "from AdminRoot staff can list create add section edit section edit clause and release" do
     kind = free_kind!
-    created = call(:post, create_path, @edit_token, {
+    created = call(:post, create_path, @admin_token, {
                      title: "Studio Terms",
                      kind: kind,
                      body: "Be kind."
@@ -137,17 +140,21 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
     assert_response :success, response.body
     assert listed.fetch("documents").any? { |row| row["id"] == terms_id }
 
-    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_section", @edit_token, { terms_id: terms_id, heading: "Gear" })
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_section", @admin_token, { terms_id: terms_id, heading: "Gear" })
     assert_response :success, response.body
     section_id = json.fetch("section").fetch("id")
 
-    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_edit_section", @edit_token, {
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_edit_section", @admin_token, {
            terms_id: terms_id, section_id: section_id, heading: "Rooms"
          })
     assert_response :success, response.body
     assert_equal "Rooms", json.dig("section", "heading")
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_clause", @admin_token, {
+           terms_id: terms_id, section_id: section_id, body: "Hang the keys."
+         })
+    assert_response :success, response.body
 
-    released = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @edit_token, { terms_id: terms_id })
+    released = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @admin_token, { terms_id: terms_id })
     assert_response :success, response.body
     assert_equal true, released.dig("release", "released")
     live_id = released.dig("release", "id")
@@ -156,14 +163,14 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
     RecordingStudioTermsAndConditions.accept!(@acceptor, live.recordable)
     refute RecordingStudioTermsAndConditions.requires_acceptance?(@acceptor)
 
-    outline = call(:get, "#{OPERATIONS}#{admin_root_path}/actions/terms_outline", @edit_token, { terms_id: live_id })
+    outline = call(:get, "#{OPERATIONS}#{admin_root_path}/actions/terms_outline", @admin_token, { terms_id: live_id })
     clause_id = outline.dig("outline", "sections", 0, "clauses", 0, "id")
-    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_edit_clause", @edit_token, {
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_edit_clause", @admin_token, {
            terms_id: live_id, clause_id: clause_id, body: "Whisper."
          })
     assert_response :success, response.body
 
-    again = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @edit_token, { terms_id: live_id })
+    again = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @admin_token, { terms_id: live_id })
     assert_response :success, response.body
     assert_equal true, again.dig("release", "released")
     assert_equal live_id, again.dig("release", "id")
@@ -180,17 +187,17 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
     publish_terms!(recording, slug: "mcpt-#{SecureRandom.hex(4)}", actor: @owner)
     RecordingStudioTermsAndConditions::Outline.seed_recording!(recording, actor: @owner)
 
-    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_section", @edit_token, {
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_section", @admin_token, {
            terms_id: recording.id, heading: "Gear"
          })
     assert_response :success, response.body
     gear_id = json.fetch("section").fetch("id")
-    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_clause", @edit_token, {
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_clause", @admin_token, {
            terms_id: recording.id, section_id: gear_id, body: "Coil the cables."
          })
     assert_response :success, response.body
 
-    released = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @edit_token, {
+    released = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @admin_token, {
                       terms_id: recording.id
                     })
     assert_response :success, response.body
@@ -205,7 +212,7 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
     ids = listed.fetch("documents").select { |row| row["kind"] == kind }.map { |row| row["id"] }
     assert_equal [recording.id.to_s], ids
 
-    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @edit_token, { terms_id: recording.id })
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_release", @admin_token, { terms_id: recording.id })
     assert_response :unprocessable_entity, response.body
     assert_equal "invalid_input", json.dig("error", "code")
     assert_equal "No changes to release", json.dig("error", "message")

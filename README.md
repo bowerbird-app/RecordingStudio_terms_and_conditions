@@ -141,7 +141,7 @@ RecordingStudioApi.register_recordable_type_api(
 )
 ```
 
-Enable `RecordingStudio::Capabilities::TermsAndConditions.to` on AdminRoot as well as Workspace. Authoring is operations-only. It resolves documents through the shared library and `terms_id`, including when the member recording is AdminRoot. `terms_create` drafts on the library and seeds the outline. Pass title, kind, and body. `terms_update` goes through `TermsWrite`. A rename of an outlined document is refused for now. Body only saves when the document has no outline. Reads need Accessible `:view` on the admin root. Writes and release need `:edit` there. MCP hosts include `RecordingStudioTermsAndConditions::McpCopy.tool_names(api: :operations)` on the operations server and the three clickwrap names on the public server. There is no accept action. A draft that already has an outline is released from the show page. Publishable's publish path for that document also releases, so the stored parent text is rebuilt and the hook fires once. `TermsWrite` still saves a document with no outline, and raises when an outline is already there.
+Enable `RecordingStudio::Capabilities::TermsAndConditions.to` on AdminRoot as well as Workspace. Authoring is operations-only. It resolves documents through the shared library and `terms_id`, including when the member recording is AdminRoot. `terms_create` drafts on the library and seeds the outline. Pass title, kind, and body. `terms_update` goes through `TermsWrite`. A rename of an outlined document is refused for now. Body only saves when the document has no outline. `terms_documents` needs Accessible `:view` on the admin root. Create, update, outline reads of unreleased copy, section and clause writes, and `terms_release` need `:admin`. A role refusal returns `You're not allowed to do this action`. A host that raises the role with `capability_action_roles` gets Recording Studio API's refusal wording instead. Release also refuses when a section has no clauses, and names those headings. MCP hosts include `RecordingStudioTermsAndConditions::McpCopy.tool_names(api: :operations)` on the operations server and the three clickwrap names on the public server. There is no accept action. A draft that already has an outline is released from the show page. Publishable's publish path for that document also releases, so the stored parent text is rebuilt and the hook fires once. `TermsWrite` still saves a document with no outline, and raises when an outline is already there.
 
 The home page in `test/dummy/app/views/home/index.html.erb` is a starting point for a minimal demo of the gem's primary behavior. Keep deeper explanations on the dummy docs pages, not in this README.
 
@@ -186,6 +186,10 @@ Do not translate stored Terms bodies or version titles. Those are data. Buttons,
 Add [Recording Studio Internationalization](https://github.com/bowerbird-app/RecordingStudio_Internationalization) on the host when you want a language selector. This gem does not declare the host's languages.
 
 Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English for now.
+
+## Upgrading from 0.26.2
+
+Bump to **0.27.0**. No Terms schema change. Ops authoring of unreleased copy, every Terms write (`terms_create`, `terms_update`, sections and clauses), and `terms_release` need an admin. Edit users lose those actions. `terms_documents` stays on view. A role refusal is `You're not allowed to do this action`. A host that raises the role with `capability_action_roles` gets Recording Studio API's refusal wording instead. Release refuses empty sections by heading. Grant ops clients Accessible `:admin` on the admin root to keep authoring. The token takes the lower of its role and its owner's role on that root.
 
 ## Upgrading from 0.26.1
 

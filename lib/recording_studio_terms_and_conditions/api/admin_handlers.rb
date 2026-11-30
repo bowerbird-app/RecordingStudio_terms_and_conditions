@@ -5,10 +5,15 @@ module RecordingStudioTermsAndConditions
     module AdminGate
       module_function
 
-      def authorize!(context, role)
-        return if Access.authorized_on_admin_root?(context, role)
+      FORBIDDEN = "You're not allowed to do this action"
 
-        raise RecordingStudioApi::AuthorizationError, "Admin access is required"
+      def authorize!(context, role)
+        return if context.access_grant&.authorized?(
+          recording: RecordingStudioAccessible.admin_root,
+          role: role
+        )
+
+        raise RecordingStudioApi::AuthorizationError, FORBIDDEN
       end
     end
 
@@ -88,7 +93,7 @@ module RecordingStudioTermsAndConditions
 
     class Create
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         Documents.authoring_root!(context)
         recording = create_document(context)
         { document: AdminPayload.document(recording), outline: AdminPayload.outline(recording) }
@@ -108,7 +113,7 @@ module RecordingStudioTermsAndConditions
 
     class OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :view)
+        AdminGate.authorize!(context, :admin)
         { outline: AdminPayload.outline(terms!(context)) }
       end
 
@@ -139,7 +144,7 @@ module RecordingStudioTermsAndConditions
 
     class SectionAction < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :view)
+        AdminGate.authorize!(context, :admin)
         section = find_section(context)
         { section: AdminPayload.section_hash(section) }
       end
@@ -147,7 +152,7 @@ module RecordingStudioTermsAndConditions
 
     class ClauseAction < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :view)
+        AdminGate.authorize!(context, :admin)
         clause = find_clause(context)
         { clause: AdminPayload.clause_hash(clause).merge(section_id: clause.recording.parent_recording_id.to_s) }
       end
@@ -155,7 +160,7 @@ module RecordingStudioTermsAndConditions
 
     class Changes < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :view)
+        AdminGate.authorize!(context, :admin)
         recording = terms!(context)
         {
           unreleased_changes: Outline.unreleased?(recording),
@@ -166,14 +171,14 @@ module RecordingStudioTermsAndConditions
 
     class Preview < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :view)
+        AdminGate.authorize!(context, :admin)
         { preview: Outline.preview(terms!(context), title: context.params[:title]) }
       end
     end
 
     class AddSection < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         recording = Outline.add_section(terms!(context), heading: context.params[:heading], actor: actor(context))
         { section: located_section(context, recording.id) }
       end
@@ -181,7 +186,7 @@ module RecordingStudioTermsAndConditions
 
     class EditSection < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         section = find_section(context)
         Outline.edit_section(section.recording, heading: context.params[:heading], actor: actor(context))
         { section: located_section(context, section.id) }
@@ -190,7 +195,7 @@ module RecordingStudioTermsAndConditions
 
     class MoveSection < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         section = find_section(context)
         Outline.move_section(section.recording, to_index: context.params[:to_index], actor: actor(context))
         { section: located_section(context, section.id) }
@@ -199,7 +204,7 @@ module RecordingStudioTermsAndConditions
 
     class RemoveSection < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         section = find_section(context)
         Outline.remove_section(section.recording, actor: actor(context))
         { removed: true, id: section.id.to_s }
@@ -208,7 +213,7 @@ module RecordingStudioTermsAndConditions
 
     class AddClause < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         section = find_section(context)
         recording = Outline.add_clause(section.recording, body: context.params[:body], actor: actor(context))
         { clause: located_clause(context, recording.id) }
@@ -217,7 +222,7 @@ module RecordingStudioTermsAndConditions
 
     class EditClause < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         clause = find_clause(context)
         Outline.edit_clause(clause.recording, body: context.params[:body], actor: actor(context))
         { clause: located_clause(context, clause.id) }
@@ -226,7 +231,7 @@ module RecordingStudioTermsAndConditions
 
     class MoveClause < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         clause = find_clause(context)
         destination = section_recording(context)
         Outline.move_clause(
@@ -241,7 +246,7 @@ module RecordingStudioTermsAndConditions
 
     class RemoveClause < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         clause = find_clause(context)
         Outline.remove_clause(clause.recording, actor: actor(context))
         { removed: true, id: clause.id.to_s }
@@ -250,11 +255,11 @@ module RecordingStudioTermsAndConditions
 
     class Release < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         recording = terms!(context)
         released = Outline.release(recording, actor: actor(context), title: context.params[:title])
         { release: AdminPayload.release_hash(released) }
-      rescue Outline::Unchanged => e
+      rescue Outline::Unchanged, Outline::Empty => e
         raise RecordingStudioApi::InvalidActionInputError, e.message
       end
     end
@@ -294,7 +299,7 @@ module RecordingStudioTermsAndConditions
 
     class Update < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         { document: AdminPayload.document(write_document(context)) }
       rescue TermsWrite::OutlinePresent => e
         raise RecordingStudioApi::InvalidActionInputError, e.message

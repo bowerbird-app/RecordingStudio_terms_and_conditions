@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-11-30
+
+### Breaking
+- Operations authoring that shows unreleased copy (`terms_outline`, `terms_section`, `terms_clause`, `terms_changes`, `terms_preview`) now needs an admin. View and edit grants are refused. `terms_documents` is unchanged.
+- Every Terms write (`terms_create`, `terms_update`, section and clause add / edit / move / remove) and `terms_release` now needs an admin. Edit grants that used to write or release are refused.
+- A role refusal returns `You're not allowed to do this action`. The check uses the access grant, so a token is limited to the lower of its role and its owner's role on the admin root.
+- `terms_release` and `Outline.release` refuse when any section has no clauses. The error names each empty section by heading. Empty sections are left in place. Unchanged releases still refuse first with `No changes to release`.
+
+### Upgrade notes (0.26.2 → 0.27.0)
+- No Terms migration. Pin `0.27.0`.
+- Hosts that gave ops MCP clients Accessible `:edit` on the admin root can no longer read draft outline text or write Terms. Grant `:admin` for authoring, including the token owner. `:view` can still list documents.
+- A host that raises the role with `capability_action_roles` gets Recording Studio API's refusal wording, not `You're not allowed to do this action`.
+- Callers that released an outline with an empty section now receive 422. Add a clause or remove the section, then release.
+
 ## [0.26.2] - 2026-11-30
 
 ### Added
@@ -858,7 +872,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.25.1...v0.26.0
