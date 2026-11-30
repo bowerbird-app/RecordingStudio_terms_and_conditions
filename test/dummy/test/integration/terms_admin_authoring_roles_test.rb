@@ -34,6 +34,8 @@ class TermsAdminAuthoringRolesTest < ActionDispatch::IntegrationTest
   test "view and edit are refused with the role message. admin can read and write" do
     AUTHORING_READS.each { |name| assert_role_matrix(name, :get, read_params(name)) }
     AUTHORING_WRITES.each { |name| assert_role_matrix(name, :post, write_params(name), mutate: true) }
+    assert_update_role_matrix
+    assert_create_role_matrix
 
     call(:get, "#{OPERATIONS}#{admin_root_path}/actions/terms_documents", @view_token)
     assert_response :success, response.body
@@ -77,6 +79,45 @@ class TermsAdminAuthoringRolesTest < ActionDispatch::IntegrationTest
     seed_document! if mutate
   end
 
+  def assert_create_role_matrix
+    kind = free_kind!
+    params = { title: "Nope", kind: kind, body: "No." }
+    [@view_token, @edit_token].each do |token|
+      call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_create", token, params)
+      assert_role_refusal
+    end
+
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_create", @admin_token, { title: "No body", kind: kind })
+    assert_response :unprocessable_entity, response.body
+    assert_equal "invalid_input", json.dig("error", "code")
+
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_create", @admin_token, {
+           title: "Booth rules two", kind: kind, body: "Keep the door shut."
+         })
+    assert_response :success, response.body
+
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_create", @admin_token, {
+           title: "Second", kind: kind, body: "Two."
+         })
+    assert_response :unprocessable_entity, response.body
+    assert_equal "invalid_input", json.dig("error", "code")
+    assert_includes json.dig("error", "message"), "already exists"
+  end
+
+  def assert_update_role_matrix
+    params = { terms_id: @terms_id, title: "Renamed" }
+    [@view_token, @edit_token].each do |token|
+      call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_update", token, params)
+      assert_role_refusal
+    end
+
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_update", @admin_token, params)
+    assert_response :unprocessable_entity, response.body
+    assert_equal "invalid_input", json.dig("error", "code")
+    assert_equal "This Terms document has an outline. Edit a section or a clause, then release.",
+                 json.dig("error", "message")
+  end
+
   def read_params(name)
     case name
     when :terms_section then { terms_id: @terms_id, section_id: @section_id }
@@ -101,7 +142,7 @@ class TermsAdminAuthoringRolesTest < ActionDispatch::IntegrationTest
 
   def seed_document!
     kind = free_kind!
-    created = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_create", @edit_token, {
+    created = call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_create", @admin_token, {
                      title: "Booth rules",
                      kind: kind,
                      body: "Be kind."

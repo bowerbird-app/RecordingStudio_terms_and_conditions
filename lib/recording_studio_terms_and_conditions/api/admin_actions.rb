@@ -14,9 +14,9 @@ module RecordingStudioTermsAndConditions
                                    kind: string_field("Optional kind filter", required: false, enum: %w[terms_and_condition privacy_policy])
                                  }),
           terms_create: entry(:post, Create, "Terms - Create", "Create a Terms document.",
-                              role: :edit, include_terms_id: false, description: create_description, fields: create_fields),
+                              include_terms_id: false, description: create_description, fields: create_fields),
           terms_update: entry(:post, Update, "Terms - Update", "Update a Terms document.",
-                              role: :edit, description: update_description, fields: update_fields),
+                              description: update_description, fields: update_fields),
           terms_outline: entry(:get, OutlineAction, "Terms - Outline", "Read the numbered outline.",
                                description: outline_description),
           terms_section: entry(:get, SectionAction, "Terms - Section", "Read one section.",
@@ -100,15 +100,15 @@ module RecordingStudioTermsAndConditions
       end
 
       def create_description
-        "Creates a Terms or Privacy Policy document and seeds its outline. " \
+        "Creates a Terms or Privacy Policy document and seeds its outline. Needs an admin. " \
           "The document is the legal copy people agree to. One lineage per kind. " \
           "Refuses if that kind already exists. Pass title, kind, and body. " \
           "Edit sections and clauses, then release."
       end
 
       def update_description
-        "Updates a Terms document with no outline. A rename of an outlined document is refused for now. " \
-          "Pass terms_id of the document. " \
+        "Updates a Terms document with no outline. Needs an admin. " \
+          "A rename of an outlined document is refused for now. Pass terms_id of the document. " \
           "A document with an outline is edited as sections and clauses, then released."
       end
 

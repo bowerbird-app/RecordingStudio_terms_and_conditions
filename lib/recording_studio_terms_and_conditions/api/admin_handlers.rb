@@ -90,7 +90,7 @@ module RecordingStudioTermsAndConditions
 
     class Create
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         Documents.authoring_root!(context)
         recording = create_document(context)
         { document: AdminPayload.document(recording), outline: AdminPayload.outline(recording) }
@@ -296,7 +296,7 @@ module RecordingStudioTermsAndConditions
 
     class Update < OutlineAction
       def self.call(context)
-        AdminGate.authorize!(context, :edit)
+        AdminGate.authorize!(context, :admin)
         { document: AdminPayload.document(write_document(context)) }
       rescue TermsWrite::OutlinePresent => e
         raise RecordingStudioApi::InvalidActionInputError, e.message

@@ -112,9 +112,15 @@ class TermsAdminApiTest < ActionDispatch::IntegrationTest
   test "authoring reads and writes require admin. documents stay on view" do
     assert_equal :view, RecordingStudioApi.capability_action(:terms_documents, api: :operations).required_role
     assert_equal :view, RecordingStudioApi.capability_action(:terms_outline, api: :operations).required_role
+    assert_equal :view, RecordingStudioApi.capability_action(:terms_create, api: :operations).required_role
+    assert_equal :view, RecordingStudioApi.capability_action(:terms_update, api: :operations).required_role
     assert_equal :view, RecordingStudioApi.capability_action(:terms_release, api: :operations).required_role
     assert_equal :view, RecordingStudioApi.capability_action(:terms_edit_clause, api: :operations).required_role
     assert_includes RecordingStudioApi.capability_action(:terms_outline, api: :operations).openapi.fetch(:description),
+                    "Needs an admin."
+    assert_includes RecordingStudioApi.capability_action(:terms_create, api: :operations).openapi.fetch(:description),
+                    "Needs an admin."
+    assert_includes RecordingStudioApi.capability_action(:terms_update, api: :operations).openapi.fetch(:description),
                     "Needs an admin."
     assert_includes RecordingStudioApi.capability_action(:terms_release, api: :operations).openapi.fetch(:description),
                     "Needs an admin."

@@ -32,7 +32,7 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
 
   test "create drafts a document and seeds an outline" do
     kind = free_kind!
-    payload = call(:post, create_path, @edit_token, {
+    payload = call(:post, create_path, @admin_token, {
                      title: "Booth rules",
                      kind: kind,
                      body: "Keep the door shut."
@@ -49,42 +49,44 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
 
   test "create requires body" do
     kind = free_kind!
-    call(:post, create_path, @edit_token, { title: "No body", kind: kind })
+    call(:post, create_path, @admin_token, { title: "No body", kind: kind })
     assert_response :unprocessable_entity, response.body
     assert_equal "invalid_input", json.dig("error", "code")
   end
 
   test "create refuses a kind that is not terms or privacy" do
-    call(:post, create_path, @edit_token, { title: "G", kind: "garbage", body: "Body." })
+    call(:post, create_path, @admin_token, { title: "G", kind: "garbage", body: "Body." })
     assert_response :unprocessable_entity, response.body
   end
 
   test "create refuses when that kind already exists" do
     kind = free_kind!
-    call(:post, create_path, @edit_token, { title: "First", kind: kind, body: "One." })
+    call(:post, create_path, @admin_token, { title: "First", kind: kind, body: "One." })
     assert_response :success, response.body
 
-    call(:post, create_path, @edit_token, { title: "Second", kind: kind, body: "Two." })
+    call(:post, create_path, @admin_token, { title: "Second", kind: kind, body: "Two." })
     assert_response :unprocessable_entity, response.body
     assert_equal "invalid_input", json.dig("error", "code")
     assert_includes json.dig("error", "message"), "already exists"
   end
 
-  test "a view grant cannot create or update" do
+  test "a view or edit grant cannot create or update" do
     kind = free_kind!
-    created = call(:post, create_path, @edit_token, { title: "Quiet hours", kind: kind, body: "Shh." })
+    created = call(:post, create_path, @admin_token, { title: "Quiet hours", kind: kind, body: "Shh." })
     assert_response :success, response.body
 
-    call(:post, create_path, @view_token, { title: "Nope", kind: kind, body: "No." })
-    assert_forbidden_not_allowed
+    [@view_token, @edit_token].each do |token|
+      call(:post, create_path, token, { title: "Nope", kind: kind, body: "No." })
+      assert_role_refusal
 
-    call(:post, update_path, @view_token, { terms_id: created.dig("document", "id"), title: "Renamed" })
-    assert_forbidden_not_allowed
+      call(:post, update_path, token, { terms_id: created.dig("document", "id"), title: "Renamed" })
+      assert_role_refusal
+    end
   end
 
   test "terms_update refuses a new title on an outlined live document" do
     kind = free_kind!
-    created = call(:post, create_path, @edit_token, { title: "Live title", kind: kind, body: "Hello world." })
+    created = call(:post, create_path, @admin_token, { title: "Live title", kind: kind, body: "Hello world." })
     assert_response :success, response.body
     draft_id = created.dig("document", "id")
 
@@ -98,7 +100,7 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
     before_count = RecordingStudioTermsAndConditions::Acceptance.where(terms_recording_id: live.id).count
     before_ids = terms_ids_on_library
 
-    call(:post, update_path, @edit_token, { terms_id: live_id, title: "Renamed live" })
+    call(:post, update_path, @admin_token, { terms_id: live_id, title: "Renamed live" })
     assert_response :unprocessable_entity, response.body
     assert_equal "invalid_input", json.dig("error", "code")
     assert_equal "This Terms document has an outline. Edit a section or a clause, then release.",
@@ -113,20 +115,20 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
 
   test "terms_update with a non-Terms or missing id is not found" do
     kind = free_kind!
-    created = call(:post, create_path, @edit_token, { title: "S", kind: kind, body: "Body." })
+    created = call(:post, create_path, @admin_token, { title: "S", kind: kind, body: "Body." })
     assert_response :success, response.body
     section_id = created.dig("outline", "sections", 0, "id")
 
-    call(:post, update_path, @edit_token, { terms_id: section_id, title: "Hijack" })
+    call(:post, update_path, @admin_token, { terms_id: section_id, title: "Hijack" })
     assert_response :not_found
 
-    call(:post, update_path, @edit_token, { terms_id: SecureRandom.uuid, title: "Missing" })
+    call(:post, update_path, @admin_token, { terms_id: SecureRandom.uuid, title: "Missing" })
     assert_response :not_found
   end
 
   test "from AdminRoot staff can list create add section edit section edit clause and release" do
     kind = free_kind!
-    created = call(:post, create_path, @edit_token, {
+    created = call(:post, create_path, @admin_token, {
                      title: "Studio Terms",
                      kind: kind,
                      body: "Be kind."
