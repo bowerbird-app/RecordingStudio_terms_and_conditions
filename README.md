@@ -189,7 +189,7 @@ Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay Engli
 
 ## Upgrading from 0.26.1
 
-Bump to **0.26.2**. No Terms schema change. Terms MCP tools document under a Terms group. Continue after Agree still follows a same-host `return_to`, including a retry of a re-rendered failed Continue, not a fresh reload of the Agree page. Percent-decoded `//`, backslash, control characters, `/javascript:`, and a dotted path that is the Agree page fall back to home. No host wiring change.
+Bump to **0.26.2**. No Terms schema change. Terms actions carry tags `["Terms"]` / tag group `Terms` metadata for MCP docs grouping, which takes effect once the MCP gem groups typeless capability-action tools by these tags. Continue after Agree still follows a same-host `return_to`, including a retry of a re-rendered failed Continue, not a fresh reload of the Agree page. Percent-decoded `//`, backslash, control characters, `/javascript:`, and a dotted path that is the Agree page fall back to home. No host wiring change.
 
 ## Upgrading from 0.26.0
 
