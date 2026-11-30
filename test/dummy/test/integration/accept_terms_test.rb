@@ -141,12 +141,32 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "continue treats a dotted agree return_to as root" do
+    agree = recording_studio_terms_and_conditions.acceptance_path
+    post recording_studio_terms_and_conditions.acceptance_path,
+         params: { return_to: "#{agree}/../acceptance" }
+
+    assert_redirected_to "/"
+  end
+
+  test "continue treats a percent-encoded dotted agree return_to as root" do
+    agree = recording_studio_terms_and_conditions.acceptance_path
+    post recording_studio_terms_and_conditions.acceptance_path,
+         params: { return_to: "#{agree}/%2E%2E/acceptance" }
+
+    assert_redirected_to "/"
+  end
+
   test "continue rejects off-site and unsafe return_to values and falls back to root" do
     [
       "//evil.com",
       "https://evil.com",
       "/\\evil.com",
-      "javascript:alert(1)"
+      "javascript:alert(1)",
+      "/javascript:alert(1)",
+      "/%2F%2Fevil.com",
+      "/ok%5Cevil",
+      "/ok%0d%0ax"
     ].each do |value|
       post recording_studio_terms_and_conditions.acceptance_path, params: { return_to: value }
 
@@ -173,6 +193,10 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     assert_select "input[type=hidden][name=return_to]" do |inputs|
       assert_equal return_path, inputs.first["value"]
     end
+
+    post recording_studio_terms_and_conditions.acceptance_path, params: { return_to: return_path }
+
+    assert_redirected_to return_path
   end
 
   test "continue records a continue_notice receipt" do

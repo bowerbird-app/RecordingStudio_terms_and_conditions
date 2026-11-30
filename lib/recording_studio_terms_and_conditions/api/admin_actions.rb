@@ -17,46 +17,59 @@ module RecordingStudioTermsAndConditions
                               role: :edit, include_terms_id: false, description: create_description, fields: create_fields),
           terms_update: entry(:post, Update, "Terms - Update", "Update a Terms document.",
                               role: :edit, description: update_description, fields: update_fields),
-          terms_outline: entry(:get, OutlineAction, "Terms - Outline", "Read the numbered outline."),
-          terms_section: entry(:get, SectionAction, "Terms - Section", "Read one section.", fields: {
+          terms_outline: entry(:get, OutlineAction, "Terms - Outline", "Read the numbered outline.",
+                               description: outline_description),
+          terms_section: entry(:get, SectionAction, "Terms - Section", "Read one section.",
+                               description: section_description, fields: {
                                  section_id: string_field("Section id")
                                }),
-          terms_clause: entry(:get, ClauseAction, "Terms - Clause", "Read one clause.", fields: {
+          terms_clause: entry(:get, ClauseAction, "Terms - Clause", "Read one clause.",
+                              description: clause_description, fields: {
                                 clause_id: string_field("Clause id")
                               }),
-          terms_changes: entry(:get, Changes, "Terms - Changes", "Changes since the live release."),
-          terms_preview: entry(:get, Preview, "Terms - Preview", "Full text the next release would publish.", fields: {
+          terms_changes: entry(:get, Changes, "Terms - Changes", "Changes since the live release.",
+                               description: changes_description),
+          terms_preview: entry(:get, Preview, "Terms - Preview", "Full text the next release would publish.",
+                               description: preview_description, fields: {
                                  title: string_field("Optional title for the next release", required: false)
                                }),
-          terms_add_section: entry(:post, AddSection, "Terms - Add section", "Add a section.", role: :edit, fields: {
+          terms_add_section: entry(:post, AddSection, "Terms - Add section", "Add a section.",
+                                   role: :edit, description: add_section_description, fields: {
                                      heading: string_field("Section heading")
                                    }),
-          terms_edit_section: entry(:post, EditSection, "Terms - Edit section", "Edit a section heading.", role: :edit, fields: {
+          terms_edit_section: entry(:post, EditSection, "Terms - Edit section", "Edit a section heading.",
+                                    role: :edit, description: edit_section_description, fields: {
                                       section_id: string_field("Section id"),
                                       heading: string_field("Section heading")
                                     }),
-          terms_move_section: entry(:post, MoveSection, "Terms - Move section", "Move a section.", role: :edit, fields: {
+          terms_move_section: entry(:post, MoveSection, "Terms - Move section", "Move a section.",
+                                    role: :edit, description: move_section_description, fields: {
                                       section_id: string_field("Section id"),
                                       to_index: index_field
                                     }),
-          terms_remove_section: entry(:post, RemoveSection, "Terms - Remove section", "Remove a section.", role: :edit, fields: {
+          terms_remove_section: entry(:post, RemoveSection, "Terms - Remove section", "Remove a section.",
+                                      role: :edit, description: remove_section_description, fields: {
                                         section_id: string_field("Section id")
                                       }),
-          terms_add_clause: entry(:post, AddClause, "Terms - Add clause", "Add a clause.", role: :edit, fields: {
+          terms_add_clause: entry(:post, AddClause, "Terms - Add clause", "Add a clause.",
+                                  role: :edit, description: add_clause_description, fields: {
                                     section_id: string_field("Section id"),
                                     body: string_field("Clause text")
                                   }),
-          terms_edit_clause: entry(:post, EditClause, "Terms - Edit clause", "Edit a clause.", role: :edit, fields: {
+          terms_edit_clause: entry(:post, EditClause, "Terms - Edit clause", "Edit a clause.",
+                                   role: :edit, description: edit_clause_description, fields: {
                                      clause_id: string_field("Clause id"),
                                      body: string_field("Clause text")
                                    }),
-          terms_move_clause: entry(:post, MoveClause, "Terms - Move clause", "Move a clause.", role: :edit, fields: {
+          terms_move_clause: entry(:post, MoveClause, "Terms - Move clause", "Move a clause.",
+                                   role: :edit, description: move_clause_description, fields: {
                                      clause_id: string_field("Clause id"),
                                      to_index: index_field,
                                      section_id: string_field("Section id when the clause changes section",
                                                               required: false)
                                    }),
-          terms_remove_clause: entry(:post, RemoveClause, "Terms - Remove clause", "Remove a clause.", role: :edit, fields: {
+          terms_remove_clause: entry(:post, RemoveClause, "Terms - Remove clause", "Remove a clause.",
+                                     role: :edit, description: remove_clause_description, fields: {
                                        clause_id: string_field("Clause id")
                                      }),
           terms_release: entry(:post, Release, "Terms - Release", "Release the current outline.", role: :edit, fields: {
@@ -82,13 +95,12 @@ module RecordingStudioTermsAndConditions
       end
 
       def documents_description
-        "Lists Terms and Privacy Policy documents on the shared library. " \
-          "Each document is one lineage. Pass kind to keep only that type. " \
-          "Call this from AdminRoot."
+        "Lists Terms and Privacy Policy documents. Each document is one lineage of legal copy. " \
+          "Pass kind to keep only that type."
       end
 
       def create_description
-        "Creates a Terms or Privacy Policy document on the shared library and seeds its outline. " \
+        "Creates a Terms or Privacy Policy document and seeds its outline. " \
           "The document is the legal copy people agree to. One lineage per kind. " \
           "Refuses if that kind already exists. Pass title, kind, and body. " \
           "Edit sections and clauses, then release."
@@ -96,8 +108,62 @@ module RecordingStudioTermsAndConditions
 
       def update_description
         "Updates a Terms document with no outline. A rename of an outlined document is refused for now. " \
-          "Pass terms_id of the document on the shared library. " \
+          "Pass terms_id of the document. " \
           "A document with an outline is edited as sections and clauses, then released."
+      end
+
+      def outline_description
+        "Reads the numbered outline of a Terms document. Pass terms_id of the document."
+      end
+
+      def section_description
+        "Reads one section of a Terms document. Pass terms_id and section_id. The section must already exist."
+      end
+
+      def clause_description
+        "Reads one clause of a Terms document. Pass terms_id and clause_id. The clause must already exist."
+      end
+
+      def changes_description
+        "Lists outline changes since the live release of a Terms document. Pass terms_id of the document."
+      end
+
+      def preview_description
+        "Shows the full text the next release would publish. Pass terms_id. " \
+          "Optional title is used only in the preview."
+      end
+
+      def add_section_description
+        "Adds a section to a Terms document outline. Pass terms_id and heading. The document must already exist."
+      end
+
+      def edit_section_description
+        "Edits a section heading. Pass terms_id, section_id, and heading. The section must already exist."
+      end
+
+      def move_section_description
+        "Moves a section among its siblings. Pass terms_id, section_id, and to_index. The section must already exist."
+      end
+
+      def remove_section_description
+        "Removes a section from a Terms document. Pass terms_id and section_id. The section must already exist."
+      end
+
+      def add_clause_description
+        "Adds a clause under a section. Pass terms_id, section_id, and body. The section must already exist."
+      end
+
+      def edit_clause_description
+        "Edits a clause's text. Pass terms_id, clause_id, and body. The clause must already exist."
+      end
+
+      def move_clause_description
+        "Moves a clause among its siblings, or to another section. Pass terms_id, clause_id, and to_index. " \
+          "Pass section_id when the clause changes section. The clause must already exist."
+      end
+
+      def remove_clause_description
+        "Removes a clause. Pass terms_id and clause_id. The clause must already exist."
       end
 
       def release_description
@@ -121,7 +187,7 @@ module RecordingStudioTermsAndConditions
       def with_terms_id(fields, include_terms_id: true)
         return fields unless include_terms_id
 
-        fields.merge(terms_id: string_field("Terms document id on the shared library.", required: false))
+        fields.merge(terms_id: string_field("ID of the Terms document.", required: false))
       end
 
       def string_field(description, required: true, enum: nil)

@@ -62,4 +62,18 @@ class McpCopyTest < Minitest::Test
     assert_includes copy, "legal copy"
     assert_includes copy, "register_tool"
   end
+
+  def test_terms_action_descriptions_omit_admin_root
+    specs = RecordingStudioTermsAndConditions::Api::ACTIONS.values +
+            RecordingStudioTermsAndConditions::Api::AdminActions.definitions.values
+    texts = specs.flat_map do |spec|
+      field_descriptions = spec.fetch(:fields, {}).values.filter_map { |field| field[:description] }
+      [spec.fetch(:description), *field_descriptions]
+    end
+    texts << RecordingStudioTermsAndConditions::Api::KIND_FIELD.fetch(:kind).fetch(:description)
+    texts.each do |text|
+      refute_includes text, "AdminRoot", text
+      refute_includes text, "shared library", text
+    end
+  end
 end

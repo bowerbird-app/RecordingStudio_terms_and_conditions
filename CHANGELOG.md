@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-11-30
+
+### Added
+- Terms actions now carry `tags: ["Terms"]` / tag group `Terms` metadata for MCP docs grouping, which takes effect once the MCP gem groups typeless capability-action tools by these tags.
+
+### Changed
+- Terms API and MCP tool descriptions drop “Call this from AdminRoot” and other access wording. They say what each tool does, and for writes which document or section must exist.
+
+### Fixed
+- Continue after Agree also rejects a return path whose percent-decoded form contains `//` or a backslash, a path with control characters, or a path that starts `/javascript:`. Dotted segments are normalized before treating a path as the Agree page.
+
+### Upgrade notes (0.26.1 → 0.26.2)
+- No Terms migration. Pin `0.26.2`. No host wiring change. Terms actions carry tags/group metadata for MCP docs grouping once the MCP gem groups typeless capability-action tools by those tags.
+
 ## [0.26.1] - 2026-11-28
 
 ### Fixed
@@ -844,7 +858,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...HEAD
+[0.26.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.25.1...v0.26.0
 [0.25.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.25.0...v0.25.1

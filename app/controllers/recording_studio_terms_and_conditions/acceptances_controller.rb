@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "cgi"
+require "pathname"
+
 module RecordingStudioTermsAndConditions
   class AcceptancesController < ApplicationController
     before_action :authenticate_user!, raise: false
@@ -62,13 +65,22 @@ module RecordingStudioTermsAndConditions
 
     def safe_return_path(location)
       path = url_from(location)
-      return if path.blank? || agree_path?(path)
+      return if path.blank? || unsafe_return_path?(path) || agree_path?(path)
 
       path
     end
 
+    def unsafe_return_path?(path)
+      decoded = CGI.unescape(URI.parse(path.to_s).path.to_s)
+      decoded.include?("//") || decoded.include?("\\") ||
+        CGI.unescape(path.to_s).match?(/[[:cntrl:]]/) || decoded.start_with?("/javascript:")
+    rescue URI::InvalidURIError
+      true
+    end
+
     def agree_path?(path)
-      location = URI.parse(path.to_s).path.to_s.chomp("/")
+      decoded = CGI.unescape(URI.parse(path.to_s).path.to_s)
+      location = Pathname.new(decoded).cleanpath.to_s.chomp("/")
       location.casecmp?(acceptance_path.chomp("/"))
     rescue URI::InvalidURIError
       false
