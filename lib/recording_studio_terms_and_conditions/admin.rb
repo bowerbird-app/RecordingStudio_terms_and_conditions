@@ -234,6 +234,7 @@ module RecordingStudioTermsAndConditions
       action :users,
              text: "Agreement history",
              icon: "user-group",
+             required_role: :admin,
              url: lambda { |recording, _context|
                RecordingStudioTermsAndConditions.admin_term_users_path(recording) if recording
              },

@@ -42,3 +42,4 @@ en:
         must_agree: "Tick the box if you agree."
         unchanged: "No changes to release"
         empty_sections: "These sections have no clauses: %{headings}"
+        not_allowed: "You're not allowed to do this action"

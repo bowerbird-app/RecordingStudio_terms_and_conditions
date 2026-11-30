@@ -33,6 +33,7 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
     get recording_studio_terms_and_conditions.admin_terms_path
 
     assert_response :forbidden
+    assert_equal RecordingStudioTermsAndConditions::Copy.t("errors.not_allowed"), response.body
   end
 
   test "member cannot open Users receipts" do
@@ -194,6 +195,7 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
     assert resource.action_for(:new)
     assert_equal :admin, resource.action_for(:show).required_access_role
     assert_equal :admin, resource.action_for(:edit).required_access_role
+    assert_equal :admin, resource.action_for(:users).required_access_role
     assert_equal :admin, resource.action_for(:new).required_access_role
     assert RecordingStudioAdmin.widget_for("widgets.terms.terms_agreed")
     assert RecordingStudioAdmin.widget_for("widgets.terms.privacy_agreed")

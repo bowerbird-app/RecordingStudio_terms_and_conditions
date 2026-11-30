@@ -48,6 +48,11 @@ class LocalesTest < Minitest::Test
       assert_equal "No changes to release", Copy.t("errors.unchanged")
       assert_equal "These sections have no clauses: Gear, Rooms",
                    Copy.t("errors.empty_sections", headings: "Gear, Rooms")
+      assert_equal "You're not allowed to do this action", Copy.t("errors.not_allowed")
+      assert_equal Copy.t("errors.not_allowed"),
+                   RecordingStudioTermsAndConditions::Api::AdminGate.forbidden
+      assert_equal Copy.t("errors.not_allowed"),
+                   RecordingStudioTermsAndConditions::Api::AdminGate::FORBIDDEN
     end
   end
 

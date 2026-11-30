@@ -6,8 +6,6 @@ require "devise/test/integration_helpers"
 class TermsAdminHtmlRolesTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  FORBIDDEN = RecordingStudioTermsAndConditions::Api::AdminGate::FORBIDDEN
-
   setup do
     @previous_actor = Current.actor
     @admin = User.create!(
@@ -51,8 +49,78 @@ class TermsAdminHtmlRolesTest < ActionDispatch::IntegrationTest
       get routes.admin_terms_path
       assert_redirected_to "/admin/screens/recording_studio_terms"
       get routes.admin_term_users_path(@recording)
-      assert_response :success, response.body
+      assert_html_role_refusal
     end
+  end
+
+  test "a user with no access is refused with the role message" do
+    stranger = User.create!(
+      email: "html-none-#{SecureRandom.hex(4)}@example.com",
+      password: "Password",
+      password_confirmation: "Password"
+    )
+    routes = recording_studio_terms_and_conditions
+    sign_in stranger
+
+    get routes.admin_terms_path
+    assert_html_role_refusal
+    get routes.admin_term_path(@recording)
+    assert_html_role_refusal
+    get routes.admin_term_users_path(@recording)
+    assert_html_role_refusal
+    get "/admin/screens/recording_studio_terms"
+    assert_response :forbidden, response.body
+  end
+
+  test "people page, who-agreed show, and edit GET refuse view and edit" do
+    routes = recording_studio_terms_and_conditions
+    become(@admin)
+    publish_terms!(@recording, slug: "booth-agreed-#{SecureRandom.hex(4)}", actor: @admin)
+    @recording.reload
+    RecordingStudioTermsAndConditions.accept!(@viewer, @recording, { "source" => "clickwrap" })
+
+    [ @viewer, @editor ].each do |actor|
+      become(actor)
+      get "/admin/screens/recording_studio_terms_acceptances"
+      assert_response :success, response.body
+      get RecordingStudioTermsAndConditions.admin_person_path("User", @viewer.id)
+      assert_html_role_refusal
+      get routes.admin_term_users_path(@recording)
+      assert_html_role_refusal
+      get routes.admin_term_user_path(@recording, @recording.recordable_id)
+      assert_html_role_refusal
+      get routes.edit_admin_term_path(@recording)
+      assert_html_role_refusal
+    end
+
+    become(@admin)
+    get "/admin/screens/recording_studio_terms_acceptances"
+    assert_response :success, response.body
+    get RecordingStudioTermsAndConditions.admin_person_path("User", @viewer.id)
+    assert_response :success, response.body
+    get routes.admin_term_users_path(@recording)
+    assert_response :success, response.body
+    get routes.admin_term_user_path(@recording, @recording.recordable_id)
+    assert_response :success, response.body
+    get routes.edit_admin_term_path(@recording)
+    assert_redirected_to routes.admin_term_path(@recording)
+  end
+
+  test "an admin switched to another workspace is refused on draft screens" do
+    workspace = Workspace.create!(name: "Other #{SecureRandom.hex(4)}")
+    other_root = RecordingStudio.create_root_recording!(workspace, actor: recording_write_actor)
+    ensure_held_admin_on!(other_root, held_access_admin)
+    grant!(other_root, @admin, :admin, held_access_admin)
+    routes = recording_studio_terms_and_conditions
+
+    sign_in @admin
+    switch_to_workspace(workspace)
+    get routes.admin_term_path(@recording)
+    assert_html_role_refusal
+    get routes.edit_admin_term_path(@recording)
+    assert_html_role_refusal
+    post routes.release_admin_term_path(@recording)
+    assert_html_role_refusal
   end
 
   test "admin HTML keeps rename, unchanged, and empty-section refusals" do
@@ -110,7 +178,7 @@ class TermsAdminHtmlRolesTest < ActionDispatch::IntegrationTest
 
   def assert_html_role_refusal
     assert_response :forbidden, response.body
-    assert_equal FORBIDDEN, response.body
+    assert_equal RecordingStudioTermsAndConditions::Copy.t("errors.not_allowed"), response.body
   end
 
   def assert_admin_allowed(request)
@@ -139,6 +207,7 @@ class TermsAdminHtmlRolesTest < ActionDispatch::IntegrationTest
   def read_requests(routes)
     [
       { verb: :get, path: routes.admin_term_path(@recording) },
+      { verb: :get, path: routes.edit_admin_term_path(@recording), success: :redirect },
       { verb: :get, path: routes.admin_term_sections_path(@recording) },
       { verb: :get, path: routes.admin_term_section_path(@recording, @section) },
       { verb: :get, path: routes.admin_term_clause_path(@recording, @clause) },

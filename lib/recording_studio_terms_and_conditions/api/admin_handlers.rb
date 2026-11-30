@@ -5,7 +5,15 @@ module RecordingStudioTermsAndConditions
     module AdminGate
       module_function
 
-      FORBIDDEN = "You're not allowed to do this action"
+      def forbidden
+        Copy.t("errors.not_allowed")
+      end
+
+      def self.const_missing(name)
+        return forbidden if name == :FORBIDDEN
+
+        super
+      end
 
       def authorize!(context, role)
         return if context.access_grant&.authorized?(
@@ -13,7 +21,7 @@ module RecordingStudioTermsAndConditions
           role: role
         )
 
-        raise RecordingStudioApi::AuthorizationError, FORBIDDEN
+        raise RecordingStudioApi::AuthorizationError, forbidden
       end
     end
 

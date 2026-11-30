@@ -3,6 +3,8 @@
 module RecordingStudioTermsAndConditions
   module Admin
     class PeopleController < BaseController
+      before_action { authorize_terms_resource!(:users, record: terms_scope.first) }
+
       def show
         @acceptances = Acceptance.where(actor_type: actor_type, actor_id: actor_id)
                                  .where(terms_recording_id: terms_scope.select(:id))

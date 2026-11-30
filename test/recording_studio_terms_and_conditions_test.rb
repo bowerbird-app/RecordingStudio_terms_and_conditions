@@ -883,12 +883,21 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes engine_source("app/controllers/recording_studio_terms_and_conditions/admin/base_controller.rb"),
                     "AdminActionAuditing"
     base_controller = engine_source("app/controllers/recording_studio_terms_and_conditions/admin/base_controller.rb")
+    refute_includes base_controller, "Api::AdminGate"
+    assert_includes base_controller, 'Copy.t("errors.not_allowed")'
+    assert_includes engine_source("lib/recording_studio_terms_and_conditions/api/admin_handlers.rb"),
+                    'Copy.t("errors.not_allowed")'
+    assert_includes engine_source("config/locales/en.yml"),
+                    "You're not allowed to do this action"
     refute_includes base_controller, "return true unless defined?(RecordingStudioAccessible)"
     assert_includes base_controller, "return false unless defined?(RecordingStudioAccessible)"
+    assert_includes base_controller, "RecordingStudioAccessible.authorized?"
+    refute_includes base_controller, "RecordingStudioAccessible.admin?"
     assert_includes base_controller, "library_root"
     assert_includes base_controller, "def terms_scope"
     refute_includes base_controller, "parent_recording_id: nil"
     people = engine_source("app/controllers/recording_studio_terms_and_conditions/admin/people_controller.rb")
+    assert_includes people, "authorize_terms_resource!(:users, record: terms_scope.first)"
     assert_includes people, "terms_scope.select(:id)"
     refute_includes engine_source("app/controllers/recording_studio_terms_and_conditions/admin/terms_controller.rb"),
                     "def terms_scope"

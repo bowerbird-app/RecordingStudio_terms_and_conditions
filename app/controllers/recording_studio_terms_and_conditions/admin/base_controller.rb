@@ -28,7 +28,7 @@ module RecordingStudioTermsAndConditions
       def require_admin_access!
         return if admin_authorized?(:view)
 
-        head :forbidden
+        refuse_admin_action!
       end
 
       def require_admin_write_access!
@@ -41,12 +41,13 @@ module RecordingStudioTermsAndConditions
         return false unless defined?(RecordingStudioAccessible) && defined?(RecordingStudioAdmin)
 
         actor = current_admin_actor
-        return false if actor.blank?
+        access_recording = recording_studio_admin_context&.access_recording
+        return false if actor.blank? || access_recording.blank?
 
-        RecordingStudioAccessible.admin?(
+        RecordingStudioAccessible.authorized?(
           actor: actor,
-          role: role,
-          context: recording_studio_admin_context
+          recording: access_recording,
+          role: role
         )
       end
 
@@ -83,7 +84,7 @@ module RecordingStudioTermsAndConditions
       end
 
       def refuse_admin_action!
-        render plain: Api::AdminGate::FORBIDDEN, status: :forbidden
+        render plain: Copy.t("errors.not_allowed"), status: :forbidden
       end
 
       def terms_resource_action
