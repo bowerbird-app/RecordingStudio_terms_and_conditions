@@ -28,14 +28,16 @@ module RecordingStudioTermsAndConditions
         handler: PendingPublishedList,
         title: "Terms - Pending published list",
         summary: "List pending Terms.",
-        description: "Live Terms the actor has not accepted. The document is the shared library."
+        description: "Lists live Terms documents the person has not agreed to yet. " \
+                     "Each document is the legal copy for one kind (Terms or Privacy Policy)."
       }.freeze,
       terms_current_published_for: {
         http_verb: :get,
         handler: CurrentPublishedFor,
         title: "Terms - Current published",
         summary: "Show current published Terms.",
-        description: "The live Terms document for a kind. It is the shared library.",
+        description: "Shows the live Terms document for a kind. Pass kind, or it defaults to terms_and_condition. " \
+                     "That document is the copy people agree to.",
         kind_field: true
       }.freeze,
       terms_accepted: {
@@ -43,7 +45,8 @@ module RecordingStudioTermsAndConditions
         handler: Accepted,
         title: "Terms - Accepted",
         summary: "Check Terms acceptance.",
-        description: "Whether the access grant's actor has accepted the live Terms document for a kind.",
+        description: "Says whether the person has agreed to the live Terms document for a kind. " \
+                     "Pass kind, or it defaults to terms_and_condition.",
         kind_field: true
       }.freeze
     }.freeze

@@ -62,4 +62,12 @@ class McpCopyTest < Minitest::Test
     assert_includes copy, "legal copy"
     assert_includes copy, "register_tool"
   end
+
+  def test_terms_action_descriptions_omit_admin_root
+    specs = RecordingStudioTermsAndConditions::Api::ACTIONS.values +
+            RecordingStudioTermsAndConditions::Api::AdminActions.definitions.values
+    specs.each do |spec|
+      refute_includes spec.fetch(:description), "AdminRoot", spec.fetch(:title)
+    end
+  end
 end

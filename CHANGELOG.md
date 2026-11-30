@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Terms capability actions document as OpenAPI tag `Terms` with `tag.group` `Terms`, so public and operations MCP docs put them under a Terms group instead of Overview.
 
+### Changed
+- Terms API and MCP tool descriptions drop “Call this from AdminRoot” and other access wording. They say what each tool does, and for writes which document or section must exist.
+
 ### Fixed
 - Continue after Agree also rejects a return path whose percent-decoded form contains `//` or a backslash, a path with control characters, or a path that starts `/javascript:`. Dotted segments are normalized before treating a path as the Agree page.
 
