@@ -49,6 +49,40 @@ class McpCopyTest < Minitest::Test
     Object.send(:remove_const, :RecordingStudioMcp) if Object.const_defined?(:RecordingStudioMcp, false)
   end
 
+  def test_action_titles_are_plain_verb_phrases
+    expected = {
+      terms_pending_published_list: "List pending published terms",
+      terms_current_published_for: "Show current published terms",
+      terms_accepted: "Show accepted terms",
+      terms_documents: "List terms documents",
+      terms_create: "Create terms document",
+      terms_update: "Update terms document",
+      terms_outline: "Show terms outline",
+      terms_section: "Show terms section",
+      terms_clause: "Show terms clause",
+      terms_changes: "List terms changes",
+      terms_preview: "Preview terms document",
+      terms_add_section: "Add terms section",
+      terms_edit_section: "Edit terms section",
+      terms_move_section: "Move terms section",
+      terms_remove_section: "Remove terms section",
+      terms_add_clause: "Add terms clause",
+      terms_edit_clause: "Edit terms clause",
+      terms_move_clause: "Move terms clause",
+      terms_remove_clause: "Remove terms clause",
+      terms_release: "Release terms document"
+    }
+    specs = RecordingStudioTermsAndConditions::Api::ACTIONS.merge(
+      RecordingStudioTermsAndConditions::Api::AdminActions.definitions
+    )
+
+    assert_equal expected.keys.sort, specs.keys.sort
+    expected.each do |name, title|
+      assert_equal title, specs.fetch(name).fetch(:title)
+      refute_match(/\ATerms - /, title)
+    end
+  end
+
   def test_mcp_copy_names_the_thing_and_omits_access_wording
     copy = File.read(File.expand_path("../lib/recording_studio_terms_and_conditions/mcp_copy.rb", __dir__))
     actions = File.read(File.expand_path("../lib/recording_studio_terms_and_conditions/api/admin_actions.rb", __dir__))

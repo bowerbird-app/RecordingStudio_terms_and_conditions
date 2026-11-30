@@ -8,71 +8,71 @@ module RecordingStudioTermsAndConditions
       # rubocop:disable Layout/LineLength, Metrics/AbcSize, Metrics/MethodLength
       def definitions
         {
-          terms_documents: entry(:get, Documents, "Terms - Documents", "List Terms documents.",
+          terms_documents: entry(:get, Documents, "List terms documents", "List Terms documents.",
                                  description: documents_description,
                                  fields: {
                                    kind: string_field("Optional kind filter", required: false, enum: %w[terms_and_condition privacy_policy])
                                  }),
-          terms_create: entry(:post, Create, "Terms - Create", "Create a Terms document.",
+          terms_create: entry(:post, Create, "Create terms document", "Create a Terms document.",
                               role: :view, include_terms_id: false, description: create_description, fields: create_fields),
-          terms_update: entry(:post, Update, "Terms - Update", "Update a Terms document.",
+          terms_update: entry(:post, Update, "Update terms document", "Update a Terms document.",
                               role: :view, description: update_description, fields: update_fields),
-          terms_outline: entry(:get, OutlineAction, "Terms - Outline", "Read the numbered outline.",
+          terms_outline: entry(:get, OutlineAction, "Show terms outline", "Read the numbered outline.",
                                description: outline_description),
-          terms_section: entry(:get, SectionAction, "Terms - Section", "Read one section.",
+          terms_section: entry(:get, SectionAction, "Show terms section", "Read one section.",
                                description: section_description, fields: {
                                  section_id: string_field("Section id")
                                }),
-          terms_clause: entry(:get, ClauseAction, "Terms - Clause", "Read one clause.",
+          terms_clause: entry(:get, ClauseAction, "Show terms clause", "Read one clause.",
                               description: clause_description, fields: {
                                 clause_id: string_field("Clause id")
                               }),
-          terms_changes: entry(:get, Changes, "Terms - Changes", "Changes since the live release.",
+          terms_changes: entry(:get, Changes, "List terms changes", "Changes since the live release.",
                                description: changes_description),
-          terms_preview: entry(:get, Preview, "Terms - Preview", "Full text the next release would publish.",
+          terms_preview: entry(:get, Preview, "Preview terms document", "Full text the next release would publish.",
                                description: preview_description, fields: {
                                  title: string_field("Optional title for the next release", required: false)
                                }),
-          terms_add_section: entry(:post, AddSection, "Terms - Add section", "Add a section.",
+          terms_add_section: entry(:post, AddSection, "Add terms section", "Add a section.",
                                    role: :view, description: add_section_description, fields: {
                                      heading: string_field("Section heading")
                                    }),
-          terms_edit_section: entry(:post, EditSection, "Terms - Edit section", "Edit a section heading.",
+          terms_edit_section: entry(:post, EditSection, "Edit terms section", "Edit a section heading.",
                                     role: :view, description: edit_section_description, fields: {
                                       section_id: string_field("Section id"),
                                       heading: string_field("Section heading")
                                     }),
-          terms_move_section: entry(:post, MoveSection, "Terms - Move section", "Move a section.",
+          terms_move_section: entry(:post, MoveSection, "Move terms section", "Move a section.",
                                     role: :view, description: move_section_description, fields: {
                                       section_id: string_field("Section id"),
                                       to_index: index_field
                                     }),
-          terms_remove_section: entry(:post, RemoveSection, "Terms - Remove section", "Remove a section.",
+          terms_remove_section: entry(:post, RemoveSection, "Remove terms section", "Remove a section.",
                                       role: :view, description: remove_section_description, fields: {
                                         section_id: string_field("Section id")
                                       }),
-          terms_add_clause: entry(:post, AddClause, "Terms - Add clause", "Add a clause.",
+          terms_add_clause: entry(:post, AddClause, "Add terms clause", "Add a clause.",
                                   role: :view, description: add_clause_description, fields: {
                                     section_id: string_field("Section id"),
                                     body: string_field("Clause text")
                                   }),
-          terms_edit_clause: entry(:post, EditClause, "Terms - Edit clause", "Edit a clause.",
+          terms_edit_clause: entry(:post, EditClause, "Edit terms clause", "Edit a clause.",
                                    role: :view, description: edit_clause_description, fields: {
                                      clause_id: string_field("Clause id"),
                                      body: string_field("Clause text")
                                    }),
-          terms_move_clause: entry(:post, MoveClause, "Terms - Move clause", "Move a clause.",
+          terms_move_clause: entry(:post, MoveClause, "Move terms clause", "Move a clause.",
                                    role: :view, description: move_clause_description, fields: {
                                      clause_id: string_field("Clause id"),
                                      to_index: index_field,
                                      section_id: string_field("Section id when the clause changes section",
                                                               required: false)
                                    }),
-          terms_remove_clause: entry(:post, RemoveClause, "Terms - Remove clause", "Remove a clause.",
+          terms_remove_clause: entry(:post, RemoveClause, "Remove terms clause", "Remove a clause.",
                                      role: :view, description: remove_clause_description, fields: {
                                        clause_id: string_field("Clause id")
                                      }),
-          terms_release: entry(:post, Release, "Terms - Release", "Release the current outline.", role: :view, fields: {
+          terms_release: entry(:post, Release, "Release terms document", "Release the current outline.", role: :view, fields: {
                                  title: string_field("Title stored on the released version", required: false)
                                }, description: release_description)
         }.freeze

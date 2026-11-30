@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-11-30
+
+### Changed
+- MCP / OpenAPI action titles drop the `Terms - ` prefix. They now read like other gems (`List terms documents`, `Create terms document`, `Show terms outline`, `Release terms document`). Public reads are `List pending published terms`, `Show current published terms`, and `Show accepted terms`. Action names, params, and authorization are unchanged.
+
+### Upgrade notes (0.28.0 → 0.28.1)
+- No Terms migration. Pin `0.28.1`. No host wiring change. MCP docs sidebar labels change; tool names stay the same.
+
 ## [0.28.0] - 2026-11-30
 
 ### Breaking
@@ -888,7 +896,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.1...HEAD
+[0.28.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.1...v0.26.2

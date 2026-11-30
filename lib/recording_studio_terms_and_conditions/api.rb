@@ -26,7 +26,7 @@ module RecordingStudioTermsAndConditions
       terms_pending_published_list: {
         http_verb: :get,
         handler: PendingPublishedList,
-        title: "Terms - Pending published list",
+        title: "List pending published terms",
         summary: "List pending Terms.",
         description: "Lists live Terms documents the person has not agreed to yet. " \
                      "Each document is the legal copy for one kind (Terms or Privacy Policy)."
@@ -34,7 +34,7 @@ module RecordingStudioTermsAndConditions
       terms_current_published_for: {
         http_verb: :get,
         handler: CurrentPublishedFor,
-        title: "Terms - Current published",
+        title: "Show current published terms",
         summary: "Show current published Terms.",
         description: "Shows the live Terms document for a kind. Pass kind, or it defaults to terms_and_condition. " \
                      "That document is the copy people agree to.",
@@ -43,7 +43,7 @@ module RecordingStudioTermsAndConditions
       terms_accepted: {
         http_verb: :get,
         handler: Accepted,
-        title: "Terms - Accepted",
+        title: "Show accepted terms",
         summary: "Check Terms acceptance.",
         description: "Says whether the person has agreed to the live Terms document for a kind. " \
                      "Pass kind, or it defaults to terms_and_condition.",
