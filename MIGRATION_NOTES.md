@@ -16,6 +16,10 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.28.0 to 0.28.1
+
+No Terms schema change. Pin `0.28.1`. MCP / OpenAPI action titles drop the `Terms - ` prefix (`List terms documents`, `Create terms document`, and the rest). Tool names stay the same. No host wiring change.
+
 ## Upgrade from 0.27.0 to 0.28.0
 
 No Terms schema change. Pin `0.28.0`.

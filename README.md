@@ -187,6 +187,10 @@ Add [Recording Studio Internationalization](https://github.com/bowerbird-app/Rec
 
 Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English for now. Drafts, editing, release, per-document agreement history (who-agreed show), and the people page need Accessible `:admin` on the admin root. The Terms listing and the Admin hub Who agreed screen (`/admin/screens/recording_studio_terms_acceptances`) stay on `:view`: view users still see who agreed, with emails and dates. A role refusal is `You're not allowed to do this action` (`errors.not_allowed`).
 
+## Upgrading from 0.28.0
+
+Bump to **0.28.1**. No Terms schema change. MCP / OpenAPI action titles drop the `Terms - ` prefix so they match other gems (`List terms documents`, `Create terms document`). Tool names stay the same. No host wiring change.
+
 ## Upgrading from 0.27.0
 
 Bump to **0.28.0**. No Terms schema change. Staff Admin HTML that reads unreleased copy, edits, releases, opens per-document agreement history (who-agreed show), or the people page needs an admin. Edit users lose those screens. The Terms listing and the Admin hub Who agreed screen still list agreers (emails, dates) for view users. Public Agree and released terms pages are unchanged. A role refusal is `You're not allowed to do this action`. Grant staff Accessible `:admin` on the admin root to keep authoring.
