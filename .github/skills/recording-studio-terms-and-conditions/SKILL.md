@@ -34,7 +34,7 @@ The install generator mounts the engine, copies migrations, and writes the initi
 
 - Register `RecordingStudioTermsAndConditions::Terms` in `recordable_types`.
 - Mount Publishable at `/` for `/terms/:uuid/:slug`.
-- Mount Admin, add an `AdminRoot`, enable `section :terms`, grant Accessible on that root. The Terms hub does not show **+ Access**. Writes use the registered Admin `terms` resource; switch to the Admin root before opening engine write URLs. Staff Admin HTML draft reads, who-agreed screens, writes, and release need an admin on that root. The listing needs view. Ops MCP authoring (`terms_create`, `terms_update`, unreleased outline reads, section and clause writes, `terms_release`) needs an admin on that root. `terms_documents` needs view.
+- Mount Admin, add an `AdminRoot`, enable `section :terms`, grant Accessible on that root. The Terms hub does not show **+ Access**. Writes use the registered Admin `terms` resource; switch to the Admin root before opening engine write URLs. Staff Admin HTML draft reads, writes, release, per-document agreement history (who-agreed show), and the people page need an admin on that root. The listing and the Admin hub Who agreed screen stay on view. Ops MCP authoring (`terms_create`, `terms_update`, unreleased outline reads, section and clause writes, `terms_release`) needs an admin on that root. `terms_documents` needs view.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Preview is `/recordings/:id/publishable/preview`.
 
 ## Domain
