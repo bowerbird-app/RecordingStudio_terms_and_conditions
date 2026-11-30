@@ -16,6 +16,16 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.26.2 to 0.27.0
+
+No Terms schema change. Pin `0.27.0`.
+
+Authoring that reads unreleased copy (`terms_outline`, `terms_section`, `terms_clause`, `terms_changes`, `terms_preview`) needs an admin. Section and clause writes and `terms_release` need an admin. `terms_documents` still needs view. `terms_create` and `terms_update` still need edit.
+
+A role refusal returns `You're not allowed to do this action`. Grant ops MCP clients Accessible `:admin` on the admin root if they author Terms. Edit users lose draft reads, outline writes, and release.
+
+`terms_release` refuses when a section has no clauses. The message names each empty heading. Add a clause or remove the section. Empty sections are not skipped or deleted.
+
 ## Upgrade from 0.26.1 to 0.26.2
 
 No Terms schema change. Pin `0.26.2`. Terms actions carry tags `["Terms"]` / tag group `Terms` metadata for MCP docs grouping, which takes effect once the MCP gem groups typeless capability-action tools by these tags. Continue after Agree still follows a same-host `return_to`, including a retry of a re-rendered failed Continue, not a fresh reload of the Agree page. Percent-decoded `//`, backslash, control characters, `/javascript:`, and a dotted path that is the Agree page fall back to home. No host wiring change.

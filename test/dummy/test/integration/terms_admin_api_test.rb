@@ -23,7 +23,7 @@ class TermsAdminApiTest < ActionDispatch::IntegrationTest
     @recording = record_terms(@root, title: "Studio Terms", body: "Be kind.", actor: @owner)
     publish_terms!(@recording, slug: "admin-api-#{SecureRandom.hex(4)}", actor: @owner)
     RecordingStudioTermsAndConditions::Outline.seed_recording!(@recording, actor: @owner)
-    @token, @client = token_for(@admin_root, role: :edit, api: :operations)
+    @token, @client = token_for(@admin_root, role: :admin, api: :operations)
     @public_token, = public_token_for(@owner_access)
   end
 
@@ -51,6 +51,11 @@ class TermsAdminApiTest < ActionDispatch::IntegrationTest
     assert_equal parent_snapshot, @recording.reload.recordable_id
 
     call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_section", @token, { terms_id: @recording.id, heading: "Gear" })
+    assert_response :success, response.body
+    gear_id = json.fetch("section").fetch("id")
+    call(:post, "#{OPERATIONS}#{admin_root_path}/actions/terms_add_clause", @token, {
+           terms_id: @recording.id, section_id: gear_id, body: "Coil the cables."
+         })
     assert_response :success, response.body
     changes = call(:get, "#{OPERATIONS}#{admin_root_path}/actions/terms_changes", @token, { terms_id: @recording.id })
     statuses = changes.fetch("changes").map { |change| [change["kind"], change["status"]] }
@@ -104,10 +109,15 @@ class TermsAdminApiTest < ActionDispatch::IntegrationTest
     refute_includes RecordingStudioTermsAndConditions::McpCopy.tool_names(api: :public), "terms_release"
   end
 
-  test "read actions stay on view and writes require edit" do
+  test "authoring reads and writes require admin. documents stay on view" do
+    assert_equal :view, RecordingStudioApi.capability_action(:terms_documents, api: :operations).required_role
     assert_equal :view, RecordingStudioApi.capability_action(:terms_outline, api: :operations).required_role
-    assert_equal :edit, RecordingStudioApi.capability_action(:terms_release, api: :operations).required_role
-    assert_equal :edit, RecordingStudioApi.capability_action(:terms_edit_clause, api: :operations).required_role
+    assert_equal :view, RecordingStudioApi.capability_action(:terms_release, api: :operations).required_role
+    assert_equal :view, RecordingStudioApi.capability_action(:terms_edit_clause, api: :operations).required_role
+    assert_includes RecordingStudioApi.capability_action(:terms_outline, api: :operations).openapi.fetch(:description),
+                    "Needs an admin."
+    assert_includes RecordingStudioApi.capability_action(:terms_release, api: :operations).openapi.fetch(:description),
+                    "Needs an admin."
     refute RecordingStudioApi.capability_action(:terms_outline, api: :public)
     refute RecordingStudioApi.capability_action(:terms_accept, api: :operations)
     refute RecordingStudioApi.capability_action(:terms_accept, api: :public)

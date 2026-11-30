@@ -251,6 +251,24 @@ class TermsOutlineTest < ActiveSupport::TestCase
     assert Rake::Task.task_defined?("recording_studio_terms_and_conditions:seed_outline")
   end
 
+  test "release names empty sections and leaves them in the outline" do
+    recording = publish_seeded!("Be kind in the booth.")
+    outline = RecordingStudioTermsAndConditions::Outline
+    outline.add_section(recording, heading: "Gear", actor: @actor)
+    outline.add_section(recording, heading: "Rooms", actor: @actor)
+
+    error = assert_raises(RecordingStudioTermsAndConditions::Outline::Empty) do
+      outline.release(recording, actor: @actor)
+    end
+    assert_equal "These sections have no clauses: Gear, Rooms", error.message
+    headings = outline.sections(recording.reload).map(&:heading)
+    assert_includes headings, "Gear"
+    assert_includes headings, "Rooms"
+    gear = outline.sections(recording).find { |section| section.heading == "Gear" }
+    assert_empty gear.clauses
+    refute recording.recordable.body.include?("Gear")
+  end
+
   test "author writes keep numeric text that is not the generated outline number" do
     recording = publish_seeded!("Be kind in the booth.")
     outline = RecordingStudioTermsAndConditions::Outline

@@ -379,9 +379,19 @@ module TermsDemoTestHelper
   def assert_forbidden_not_allowed
     assert_response :forbidden, response.body
     assert_equal "forbidden", json.dig("error", "code")
-    message = json.dig("error", "message").to_s.downcase
-    assert message.include?("not authorized") || message.include?("not allowed") || message.include?("admin access"),
-           message
+    message = json.dig("error", "message")
+    allowed = [
+      RecordingStudioTermsAndConditions::Api::AdminGate::FORBIDDEN,
+      "API access grant is not authorized for this capability"
+    ]
+    assert_includes allowed, message
+  end
+
+  def assert_role_refusal
+    assert_response :forbidden, response.body
+    assert_equal "forbidden", json.dig("error", "code")
+    assert_equal RecordingStudioTermsAndConditions::Api::AdminGate::FORBIDDEN, json.dig("error", "message"),
+                 json.dig("error", "message")
   end
 
   def free_kind!

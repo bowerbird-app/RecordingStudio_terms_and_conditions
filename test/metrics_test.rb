@@ -30,7 +30,7 @@ class MetricsTest < Minitest::Test
     refute_includes metrics, "respond_to?"
     refute_includes metrics, "rescue"
 
-    assert_includes access, "RecordingStudioAccessible.authorized?"
+    assert_includes access, "RecordingStudioAccessible.admin?"
     assert_includes access, "role: role"
     assert_includes access, "def can_view?"
 

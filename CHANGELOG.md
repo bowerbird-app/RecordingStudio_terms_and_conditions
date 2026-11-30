@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-11-30
+
+### Breaking
+- Operations authoring that shows unreleased copy (`terms_outline`, `terms_section`, `terms_clause`, `terms_changes`, `terms_preview`) now needs an admin. View and edit grants are refused. `terms_documents` is unchanged.
+- Section and clause writes (`add` / `edit` / `move` / `remove`) and `terms_release` now need an admin. Edit grants that used to write or release are refused.
+- A role refusal returns `You're not allowed to do this action`.
+- `terms_release` and `Outline.release` refuse when any section has no clauses. The error names each empty section by heading. Empty sections are left in place.
+
+### Upgrade notes (0.26.2 → 0.27.0)
+- No Terms migration. Pin `0.27.0`.
+- Hosts that gave ops MCP clients Accessible `:edit` on the admin root can no longer read draft outline text or write sections, clauses, or release. Grant `:admin` for authoring. `:edit` can still create and update a document with no outline, and `:view` can still list documents.
+- Callers that released an outline with an empty section now receive 422. Add a clause or remove the section, then release.
+
 ## [0.26.2] - 2026-11-30
 
 ### Added
@@ -858,7 +871,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.25.1...v0.26.0

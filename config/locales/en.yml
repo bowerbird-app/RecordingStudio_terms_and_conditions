@@ -41,3 +41,4 @@ en:
         not_live: "Only live terms can be accepted."
         must_agree: "Tick the box if you agree."
         unchanged: "No changes to release"
+        empty_sections: "These sections have no clauses: %{headings}"

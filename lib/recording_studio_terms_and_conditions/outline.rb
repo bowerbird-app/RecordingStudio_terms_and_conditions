@@ -5,6 +5,7 @@ module RecordingStudioTermsAndConditions
   module Outline
     class Missing < StandardError; end
     class Unchanged < StandardError; end
+    class Empty < StandardError; end
 
     Node = Struct.new(:recording, :number, :heading, :body, :clauses, keyword_init: true) do
       def id
