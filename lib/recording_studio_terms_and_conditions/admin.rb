@@ -216,6 +216,7 @@ module RecordingStudioTermsAndConditions
       action :show,
              text: "Open",
              icon: "eye",
+             required_role: :admin,
              url: lambda { |recording, _context|
                RecordingStudioTermsAndConditions.admin_term_path(recording) if recording
              },
@@ -224,7 +225,7 @@ module RecordingStudioTermsAndConditions
       action :edit,
              text: "Edit",
              icon: "pencil-square",
-             required_role: :edit,
+             required_role: :admin,
              url: lambda { |recording, _context|
                RecordingStudioTermsAndConditions.admin_term_path(recording) if recording
              },
@@ -233,6 +234,7 @@ module RecordingStudioTermsAndConditions
       action :users,
              text: "Agreement history",
              icon: "user-group",
+             required_role: :admin,
              url: lambda { |recording, _context|
                RecordingStudioTermsAndConditions.admin_term_users_path(recording) if recording
              },
@@ -245,7 +247,7 @@ module RecordingStudioTermsAndConditions
       action :new,
              text: "New",
              icon: "plus",
-             required_role: :edit,
+             required_role: :admin,
              url: ->(_recording, _context) { RecordingStudioTermsAndConditions.admin_write_path }
     end
 

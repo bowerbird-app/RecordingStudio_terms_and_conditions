@@ -43,6 +43,7 @@ fr:
         must_agree: "Cochez la case si vous acceptez."
         unchanged: "Aucun changement à publier"
         empty_sections: "Ces sections n’ont aucune clause : %{headings}"
+        not_allowed: "Vous n’êtes pas autorisé à faire cette action"
   dummy:
     nav:
       toggle_sidebar: "Afficher le menu"

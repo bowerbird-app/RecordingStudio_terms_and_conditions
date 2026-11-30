@@ -7,13 +7,17 @@ module RecordingStudioTermsAndConditions
 
       FORBIDDEN = "You're not allowed to do this action"
 
+      def forbidden
+        Copy.t("errors.not_allowed", default: FORBIDDEN)
+      end
+
       def authorize!(context, role)
         return if context.access_grant&.authorized?(
           recording: RecordingStudioAccessible.admin_root,
           role: role
         )
 
-        raise RecordingStudioApi::AuthorizationError, FORBIDDEN
+        raise RecordingStudioApi::AuthorizationError, forbidden
       end
     end
 

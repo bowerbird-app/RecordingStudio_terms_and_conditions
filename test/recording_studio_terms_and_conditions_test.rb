@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.27.0", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.28.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -883,12 +883,24 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes engine_source("app/controllers/recording_studio_terms_and_conditions/admin/base_controller.rb"),
                     "AdminActionAuditing"
     base_controller = engine_source("app/controllers/recording_studio_terms_and_conditions/admin/base_controller.rb")
+    refute_includes base_controller, "Api::AdminGate"
+    refute_includes base_controller, "const_missing"
+    assert_includes base_controller, 'Copy.t("errors.not_allowed"'
+    handlers = engine_source("lib/recording_studio_terms_and_conditions/api/admin_handlers.rb")
+    refute_includes handlers, "const_missing"
+    assert_includes handlers, 'FORBIDDEN = "You\'re not allowed to do this action"'
+    assert_includes handlers, 'Copy.t("errors.not_allowed", default: FORBIDDEN)'
+    assert_includes engine_source("config/locales/en.yml"),
+                    "You're not allowed to do this action"
     refute_includes base_controller, "return true unless defined?(RecordingStudioAccessible)"
     assert_includes base_controller, "return false unless defined?(RecordingStudioAccessible)"
+    assert_includes base_controller, "RecordingStudioAccessible.authorized?"
+    refute_includes base_controller, "RecordingStudioAccessible.admin?"
     assert_includes base_controller, "library_root"
     assert_includes base_controller, "def terms_scope"
     refute_includes base_controller, "parent_recording_id: nil"
     people = engine_source("app/controllers/recording_studio_terms_and_conditions/admin/people_controller.rb")
+    assert_includes people, "authorize_terms_resource!(:users, record: terms_scope.first)"
     assert_includes people, "terms_scope.select(:id)"
     refute_includes engine_source("app/controllers/recording_studio_terms_and_conditions/admin/terms_controller.rb"),
                     "def terms_scope"
@@ -1024,9 +1036,12 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.28.0]"
+    assert_includes changelog, "Upgrade notes (0.27.0 → 0.28.0)"
+    assert_includes changelog, "compare/v0.28.0...HEAD"
+    assert_includes changelog, "compare/v0.27.0...v0.28.0"
     assert_includes changelog, "## [0.27.0]"
     assert_includes changelog, "Upgrade notes (0.26.2 → 0.27.0)"
-    assert_includes changelog, "compare/v0.27.0...HEAD"
     assert_includes changelog, "compare/v0.26.2...v0.27.0"
     assert_includes changelog, "## [0.26.2]"
     assert_includes changelog, "Upgrade notes (0.26.1 → 0.26.2)"
@@ -1068,6 +1083,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.27.0 to 0.28.0"
     assert_includes notes, "Upgrade from 0.26.2 to 0.27.0"
     assert_includes notes, "Upgrade from 0.26.1 to 0.26.2"
     assert_includes notes, "Upgrade from 0.26.0 to 0.26.1"
@@ -1077,6 +1093,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.27.0"
     assert_includes readme, "Upgrading from 0.26.2"
     assert_includes readme, "Upgrading from 0.26.1"
     assert_includes readme, "Upgrading from 0.26.0"

@@ -28,13 +28,13 @@ module RecordingStudioTermsAndConditions
       def require_admin_access!
         return if admin_authorized?(:view)
 
-        head :forbidden
+        refuse_admin_action!
       end
 
       def require_admin_write_access!
-        return if admin_authorized?(:edit)
+        return if admin_authorized?(:admin)
 
-        head :forbidden
+        refuse_admin_action!
       end
 
       def admin_authorized?(role)
@@ -80,7 +80,12 @@ module RecordingStudioTermsAndConditions
           audit_action: action_name
         )
       rescue RecordingStudioAdmin::AuthorizationFailed, RecordingStudioAdmin::DefinitionNotFound
-        head :forbidden
+        refuse_admin_action!
+      end
+
+      def refuse_admin_action!
+        render plain: Copy.t("errors.not_allowed", default: "You're not allowed to do this action"),
+               status: :forbidden
       end
 
       def terms_resource_action
