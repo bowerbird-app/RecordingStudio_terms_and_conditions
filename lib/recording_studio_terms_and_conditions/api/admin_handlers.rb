@@ -5,14 +5,10 @@ module RecordingStudioTermsAndConditions
     module AdminGate
       module_function
 
+      FORBIDDEN = "You're not allowed to do this action"
+
       def forbidden
-        Copy.t("errors.not_allowed")
-      end
-
-      def self.const_missing(name)
-        return forbidden if name == :FORBIDDEN
-
-        super
+        Copy.t("errors.not_allowed", default: FORBIDDEN)
       end
 
       def authorize!(context, role)

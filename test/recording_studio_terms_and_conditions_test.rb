@@ -884,9 +884,12 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
                     "AdminActionAuditing"
     base_controller = engine_source("app/controllers/recording_studio_terms_and_conditions/admin/base_controller.rb")
     refute_includes base_controller, "Api::AdminGate"
-    assert_includes base_controller, 'Copy.t("errors.not_allowed")'
-    assert_includes engine_source("lib/recording_studio_terms_and_conditions/api/admin_handlers.rb"),
-                    'Copy.t("errors.not_allowed")'
+    refute_includes base_controller, "const_missing"
+    assert_includes base_controller, 'Copy.t("errors.not_allowed"'
+    handlers = engine_source("lib/recording_studio_terms_and_conditions/api/admin_handlers.rb")
+    refute_includes handlers, "const_missing"
+    assert_includes handlers, 'FORBIDDEN = "You\'re not allowed to do this action"'
+    assert_includes handlers, 'Copy.t("errors.not_allowed", default: FORBIDDEN)'
     assert_includes engine_source("config/locales/en.yml"),
                     "You're not allowed to do this action"
     refute_includes base_controller, "return true unless defined?(RecordingStudioAccessible)"

@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking
 - Staff Admin HTML that shows unreleased copy (document show, outline, section, clause, changes, preview, and full-text screens) now needs an admin. View and edit grants are refused. The Terms listing screen stays on view.
-- Agreement history, who-agreed show, and the people page now need an admin. View and edit grants are refused.
+- Per-document agreement history (who-agreed show) and the people page now need an admin. View and edit grants are refused. The Admin hub Who agreed screen still lists agreers (emails, dates) for view users.
 - Every Staff Admin write (create, update, section and clause add / edit / move / remove) and release now needs an admin. Edit grants that used to write or release are refused.
 - A role refusal returns `You're not allowed to do this action` (`errors.not_allowed`) for Staff Admin HTML and operations authoring.
 
@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Upgrade notes (0.27.0 → 0.28.0)
 - No Terms migration. Pin `0.28.0`.
-- Hosts that gave staff Accessible `:edit` on the admin root can no longer open draft Terms screens, who-agreed screens, or write Terms in Admin HTML. Grant `:admin` for authoring. `:view` can still open the Terms listing.
+- Hosts that gave staff Accessible `:edit` on the admin root can no longer open draft Terms screens, edit or release, per-document agreement history, or the people page in Admin HTML. Grant `:admin` for authoring. `:view` can still open the Terms listing and the Admin hub Who agreed screen, which still lists agreers (emails, dates).
 - Public Agree and released `/terms/:uuid/:slug` pages are unchanged.
 
 ## [0.27.0] - 2026-11-30

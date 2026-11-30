@@ -84,7 +84,8 @@ module RecordingStudioTermsAndConditions
       end
 
       def refuse_admin_action!
-        render plain: Copy.t("errors.not_allowed"), status: :forbidden
+        render plain: Copy.t("errors.not_allowed", default: "You're not allowed to do this action"),
+               status: :forbidden
       end
 
       def terms_resource_action
