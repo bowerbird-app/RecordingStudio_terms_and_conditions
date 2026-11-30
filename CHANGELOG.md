@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-11-30
+
+### Breaking
+- Staff Admin HTML that shows unreleased copy (document show, outline, section, clause, changes, preview, and full-text screens) now needs an admin. View and edit grants are refused. The Terms listing screen stays on view, as does agreement history.
+- Every Staff Admin write (create, update, section and clause add / edit / move / remove) and release now needs an admin. Edit grants that used to write or release are refused.
+- A role refusal returns `You're not allowed to do this action`, the same copy as operations authoring.
+
+### Upgrade notes (0.27.0 → 0.28.0)
+- No Terms migration. Pin `0.28.0`.
+- Hosts that gave staff Accessible `:edit` on the admin root can no longer open draft Terms screens or write Terms in Admin HTML. Grant `:admin` for authoring. `:view` can still open the Terms listing and who-agreed screens.
+- Public Agree and released `/terms/:uuid/:slug` pages are unchanged.
+
 ## [0.27.0] - 2026-11-30
 
 ### Breaking
@@ -872,7 +884,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.0...v0.26.1

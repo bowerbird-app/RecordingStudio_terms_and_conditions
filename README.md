@@ -185,7 +185,11 @@ Do not translate stored Terms bodies or version titles. Those are data. Buttons,
 
 Add [Recording Studio Internationalization](https://github.com/bowerbird-app/RecordingStudio_Internationalization) on the host when you want a language selector. This gem does not declare the host's languages.
 
-Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English for now.
+Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English for now. The hub listing and who-agreed screens need Accessible `:view` on the admin root. Opening a draft, reading unreleased outline copy, writing sections or clauses, and release need `:admin`. A role refusal is `You're not allowed to do this action`.
+
+## Upgrading from 0.27.0
+
+Bump to **0.28.0**. No Terms schema change. Staff Admin HTML that reads unreleased copy, every Terms write, and release need an admin. Edit users lose those screens. The Terms listing and who-agreed screens stay on view. Public Agree and released terms pages are unchanged. A role refusal is `You're not allowed to do this action`. Grant staff Accessible `:admin` on the admin root to keep authoring.
 
 ## Upgrading from 0.26.2
 

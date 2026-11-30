@@ -16,6 +16,14 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.27.0 to 0.28.0
+
+No Terms schema change. Pin `0.28.0`.
+
+Staff Admin HTML that reads unreleased copy (document show, outline, section, clause, changes, preview, full text) needs an admin. Every Terms write (create, update, section and clause writes) and release needs an admin. The Terms listing screen and agreement history still need view. Public Agree and released `/terms/:uuid/:slug` pages are unchanged.
+
+A role refusal returns `You're not allowed to do this action`. Grant staff Accessible `:admin` on the admin root if they author Terms in Admin HTML. Edit users lose draft reads, create, update, outline writes, and release.
+
 ## Upgrade from 0.26.2 to 0.27.0
 
 No Terms schema change. Pin `0.27.0`.

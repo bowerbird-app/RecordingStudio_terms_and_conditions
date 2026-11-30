@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.27.0", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.28.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -1024,9 +1024,12 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.28.0]"
+    assert_includes changelog, "Upgrade notes (0.27.0 → 0.28.0)"
+    assert_includes changelog, "compare/v0.28.0...HEAD"
+    assert_includes changelog, "compare/v0.27.0...v0.28.0"
     assert_includes changelog, "## [0.27.0]"
     assert_includes changelog, "Upgrade notes (0.26.2 → 0.27.0)"
-    assert_includes changelog, "compare/v0.27.0...HEAD"
     assert_includes changelog, "compare/v0.26.2...v0.27.0"
     assert_includes changelog, "## [0.26.2]"
     assert_includes changelog, "Upgrade notes (0.26.1 → 0.26.2)"
@@ -1068,6 +1071,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.27.0 to 0.28.0"
     assert_includes notes, "Upgrade from 0.26.2 to 0.27.0"
     assert_includes notes, "Upgrade from 0.26.1 to 0.26.2"
     assert_includes notes, "Upgrade from 0.26.0 to 0.26.1"
@@ -1077,6 +1081,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.27.0"
     assert_includes readme, "Upgrading from 0.26.2"
     assert_includes readme, "Upgrading from 0.26.1"
     assert_includes readme, "Upgrading from 0.26.0"

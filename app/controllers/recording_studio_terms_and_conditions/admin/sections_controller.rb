@@ -53,7 +53,7 @@ module RecordingStudioTermsAndConditions
 
       def prepare_outline!
         return if Outline.sections(terms_recording).any?
-        return unless admin_authorized?(:edit)
+        return unless admin_authorized?(:admin)
 
         Outline.seed_recording!(terms_recording, actor: current_admin_actor)
       end

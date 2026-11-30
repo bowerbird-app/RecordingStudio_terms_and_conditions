@@ -192,8 +192,9 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
     assert resource.action_for(:edit)
     assert resource.action_for(:users)
     assert resource.action_for(:new)
-    assert_equal :edit, resource.action_for(:edit).required_access_role
-    assert_equal :edit, resource.action_for(:new).required_access_role
+    assert_equal :admin, resource.action_for(:show).required_access_role
+    assert_equal :admin, resource.action_for(:edit).required_access_role
+    assert_equal :admin, resource.action_for(:new).required_access_role
     assert RecordingStudioAdmin.widget_for("widgets.terms.terms_agreed")
     assert RecordingStudioAdmin.widget_for("widgets.terms.privacy_agreed")
     assert RecordingStudioAdmin.widget_for("widgets.terms.acceptances_over_time")
