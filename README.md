@@ -177,7 +177,12 @@ fr:
     terms_and_conditions:
       accept:
         continue: "Continuer"
+      kinds:
+        terms: "Conditions générales"
+        privacy: "Politique de confidentialité"
 ```
+
+Document kind names use `kinds.terms` and `kinds.privacy`. English defaults are "Terms and Conditions" and "Privacy Policy". `kind_label`, `kind_label_for`, and the kind options list read those keys when they run. A kind this gem does not know stays the raw kind string. Add the keys to each host locale.
 
 Do not translate stored Terms bodies or version titles. Those are data. Buttons, page titles, continue-notice chrome, checkbox labels, flashes, and other interface copy follow I18n.
 
@@ -185,7 +190,11 @@ Do not translate stored Terms bodies or version titles. Those are data. Buttons,
 
 Add [Recording Studio Internationalization](https://github.com/bowerbird-app/RecordingStudio_Internationalization) on the host when you want a language selector. This gem does not declare the host's languages.
 
-Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English for now. Drafts, editing, release, per-document agreement history (who-agreed show), and the people page need Accessible `:admin` on the admin root. The Terms listing and the Admin hub Who agreed screen (`/admin/screens/recording_studio_terms_acceptances`) stay on `:view`: view users still see who agreed, with emails and dates. A role refusal is `You're not allowed to do this action` (`errors.not_allowed`).
+Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English. The document kind name on those screens follows `kinds.terms` and `kinds.privacy`. Drafts, editing, release, per-document agreement history (who-agreed show), and the people page need Accessible `:admin` on the admin root. The Terms listing and the Admin hub Who agreed screen (`/admin/screens/recording_studio_terms_acceptances`) stay on `:view`: view users still see who agreed, with emails and dates. A role refusal is `You're not allowed to do this action` (`errors.not_allowed`).
+
+## Upgrading from 0.28.1
+
+Bump to **0.28.2**. No Terms schema change. Kind labels are `recording_studio.terms_and_conditions.kinds.terms` and `kinds.privacy`. Add those keys to each host locale. `Terms::KIND_LABELS` is removed. The rest of staff Admin stays English.
 
 ## Upgrading from 0.28.0
 

@@ -16,6 +16,10 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.28.1 to 0.28.2
+
+No Terms schema change. Pin `0.28.2`. Document kind labels are `recording_studio.terms_and_conditions.kinds.terms` and `kinds.privacy`. Add those keys to each host locale. `Terms::KIND_LABELS` is removed; use `kind_label_for`. An unknown kind stays the raw kind. The rest of staff Admin stays English.
+
 ## Upgrade from 0.28.0 to 0.28.1
 
 No Terms schema change. Pin `0.28.1`. MCP / OpenAPI action titles drop the `Terms - ` prefix (`List terms documents`, `Create terms document`, and the rest). Tool names stay the same. No host wiring change.

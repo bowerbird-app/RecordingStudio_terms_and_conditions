@@ -49,6 +49,8 @@ class LocalesTest < Minitest::Test
       assert_equal "These sections have no clauses: Gear, Rooms",
                    Copy.t("errors.empty_sections", headings: "Gear, Rooms")
       assert_equal "You're not allowed to do this action", Copy.t("errors.not_allowed")
+      assert_equal "Terms and Conditions", Copy.t("kinds.terms")
+      assert_equal "Privacy Policy", Copy.t("kinds.privacy")
     end
   end
 

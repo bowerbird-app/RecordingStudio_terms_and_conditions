@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.2] - 2026-12-01
+
+### Changed
+- Document kind labels come from `recording_studio.terms_and_conditions.kinds.terms` and `kinds.privacy`. English defaults stay in the gem ("Terms and Conditions", "Privacy Policy"). `kind_label`, `kind_label_for`, the kind options list, and the "already exists" message look them up when called. An unknown kind stays the raw kind. `Terms::KIND_LABELS` is removed.
+
+### Upgrade notes (0.28.1 → 0.28.2)
+- No Terms migration. Pin `0.28.2`. Add `kinds.terms` and `kinds.privacy` to each host locale file. Delete any reference to `Terms::KIND_LABELS`. The rest of staff Admin stays English.
+
 ## [0.28.1] - 2026-11-30
 
 ### Changed
@@ -896,7 +904,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.2...HEAD
+[0.28.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.26.2...v0.27.0
