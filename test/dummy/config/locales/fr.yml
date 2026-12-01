@@ -8,6 +8,9 @@ fr:
         label: Langue
         submit: Changer de langue
     terms_and_conditions:
+      kinds:
+        terms: "Conditions générales"
+        privacy: "Politique de confidentialité"
       accept:
         first:
           terms: "Conditions générales"

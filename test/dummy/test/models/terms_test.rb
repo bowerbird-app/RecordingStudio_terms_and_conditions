@@ -27,6 +27,62 @@ class TermsTest < ActiveSupport::TestCase
     refute connection.column_exists?(:recording_studio_terms_and_conditions_terms, :published)
   end
 
+  test "kind labels follow the host locale and unknown kinds stay raw" do
+    terms = RecordingStudioTermsAndConditions::Terms
+    presence = RecordingStudioTermsAndConditions::KindPresence
+    record = terms.new(title: "Studio", body: "Be kind.", kind: terms::KIND_PRIVACY)
+
+    refute terms.const_defined?(:KIND_LABELS, false)
+    assert_kind_labels(
+      terms,
+      record,
+      presence,
+      terms_label: "Terms and Conditions",
+      privacy_label: "Privacy Policy"
+    )
+
+    I18n.with_locale(:fr) do
+      assert_kind_labels(
+        terms,
+        record,
+        presence,
+        terms_label: "Conditions générales",
+        privacy_label: "Politique de confidentialité"
+      )
+      assert_equal "usage", terms.kind_label_for("usage")
+    end
+
+    assert_equal "Terms and Conditions", terms.kind_label_for(terms::KIND_TERMS)
+    assert_equal "Privacy Policy", record.kind_label
+
+    previous_locales = I18n.available_locales
+    I18n.available_locales = Array(previous_locales) | [:es]
+    I18n.backend.store_translations(
+      :es,
+      recording_studio: {
+        terms_and_conditions: {
+          kinds: {
+            terms: "Términos y condiciones",
+            privacy: "Política de privacidad"
+          }
+        }
+      }
+    )
+
+    I18n.with_locale(:es) do
+      assert_kind_labels(
+        terms,
+        record,
+        presence,
+        terms_label: "Términos y condiciones",
+        privacy_label: "Política de privacidad"
+      )
+      assert_equal "otro", terms.kind_label_for("otro")
+    end
+  ensure
+    I18n.available_locales = previous_locales if previous_locales
+  end
+
   test "kind defaults to terms_and_condition and rejects unknown values" do
     terms = RecordingStudioTermsAndConditions::Terms.new(title: "Studio", body: "Be kind.")
     assert_equal "terms_and_condition", terms.kind
@@ -70,6 +126,23 @@ class TermsTest < ActiveSupport::TestCase
   end
 
   private
+
+  def assert_kind_labels(terms, record, presence, terms_label:, privacy_label:)
+    assert_equal terms_label, terms.kind_label_for(terms::KIND_TERMS)
+    assert_equal privacy_label, terms.kind_label_for(terms::KIND_PRIVACY)
+    assert_equal terms_label, terms.kind_label_for(nil)
+    assert_equal terms_label, terms.kind_label_for("")
+    assert_equal "usage", terms.kind_label_for("usage")
+    assert_equal [
+      [terms_label, terms::KIND_TERMS],
+      [privacy_label, terms::KIND_PRIVACY]
+    ], terms.kind_select_options
+    assert_equal privacy_label, record.kind_label
+    assert_equal(
+      "#{privacy_label} already exists. Open that version and edit to make a new draft.",
+      presence.blocked_message(terms::KIND_PRIVACY)
+    )
+  end
 
   def unique_name(prefix)
     "#{prefix} #{SecureRandom.hex(4)}"

@@ -1,12 +1,16 @@
 # frozen_string_literal: true
 #
-# English defaults for customer-facing Terms copy. Hosts add other languages
-# under the same recording_studio.terms_and_conditions.* keys. Stored Terms
-# bodies and version titles are data and stay untranslated.
+# English defaults for customer-facing Terms copy and document kind labels.
+# Hosts add other languages under the same recording_studio.terms_and_conditions.*
+# keys. Stored Terms bodies and version titles are data and stay untranslated.
+# The rest of staff Admin stays English.
 
 en:
   recording_studio:
     terms_and_conditions:
+      kinds:
+        terms: "Terms and Conditions"
+        privacy: "Privacy Policy"
       accept:
         first:
           terms: "Terms and Conditions"

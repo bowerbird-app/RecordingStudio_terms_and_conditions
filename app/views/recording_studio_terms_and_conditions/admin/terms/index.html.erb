@@ -27,7 +27,7 @@
       title: title,
       href: admin_term_path(recording),
       live: live,
-      kind: recording.recordable&.kind_label.presence || "Terms and Conditions",
+      kind: recording.recordable&.kind_label.presence || terms_copy("kinds.terms"),
       published: terms_published_at(recording),
       agrees: RecordingStudioTermsAndConditions::Acceptance.where(terms_recording_id: recording.id).count
     }

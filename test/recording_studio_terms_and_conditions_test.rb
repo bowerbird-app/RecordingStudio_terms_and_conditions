@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.28.1", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.28.2", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -500,6 +500,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes admin_index, "category_select_options"
     assert_includes admin_index, "terms_admin_hub_path"
     assert_includes admin_index, 'title: "Terms and Conditions"'
+    assert_includes admin_index, 'terms_copy("kinds.terms")'
+    refute_includes admin_index, '|| "Terms and Conditions"'
     assert_includes admin_index, 'text: "New"'
     refute_includes admin_index, 'text: "Write terms"'
     assert_includes admin_show, "terms_heading_date"
@@ -1036,9 +1038,13 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.28.2]"
+    assert_includes changelog, "Upgrade notes (0.28.1 → 0.28.2)"
+    assert_includes changelog, "compare/v0.28.2...HEAD"
+    assert_includes changelog, "compare/v0.28.1...v0.28.2"
+    assert_includes changelog, "kinds.terms"
     assert_includes changelog, "## [0.28.1]"
     assert_includes changelog, "Upgrade notes (0.28.0 → 0.28.1)"
-    assert_includes changelog, "compare/v0.28.1...HEAD"
     assert_includes changelog, "compare/v0.28.0...v0.28.1"
     assert_includes changelog, "## [0.28.0]"
     assert_includes changelog, "Upgrade notes (0.27.0 → 0.28.0)"
@@ -1086,6 +1092,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.28.1 to 0.28.2"
+    assert_includes notes, "kinds.privacy"
     assert_includes notes, "Upgrade from 0.28.0 to 0.28.1"
     assert_includes notes, "Upgrade from 0.27.0 to 0.28.0"
     assert_includes notes, "Upgrade from 0.26.2 to 0.27.0"
@@ -1097,6 +1105,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.28.1"
+    assert_includes readme, "kinds.terms"
     assert_includes readme, "Upgrading from 0.28.0"
     assert_includes readme, "Upgrading from 0.27.0"
     assert_includes readme, "Upgrading from 0.26.2"

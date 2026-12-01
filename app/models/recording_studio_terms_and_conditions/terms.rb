@@ -8,10 +8,11 @@ module RecordingStudioTermsAndConditions
     KIND_TERMS = "terms_and_condition"
     KIND_PRIVACY = "privacy_policy"
     KINDS = [KIND_TERMS, KIND_PRIVACY].freeze
-    KIND_LABELS = {
-      KIND_TERMS => "Terms and Conditions",
-      KIND_PRIVACY => "Privacy Policy"
+    KIND_LABEL_KEYS = {
+      KIND_TERMS => "kinds.terms",
+      KIND_PRIVACY => "kinds.privacy"
     }.freeze
+    private_constant :KIND_LABEL_KEYS
     PUBLIC_PATHS = {
       KIND_TERMS => "/terms/:uuid/:slug",
       KIND_PRIVACY => "/privacy/:uuid/:slug"
@@ -44,7 +45,7 @@ module RecordingStudioTermsAndConditions
     end
 
     def self.kind_select_options
-      KIND_LABELS.map { |value, label| [label, value] }
+      KINDS.map { |kind| [kind_label_for(kind), kind] }
     end
 
     def self.normalize_kind(value)
@@ -52,7 +53,11 @@ module RecordingStudioTermsAndConditions
     end
 
     def self.kind_label_for(value)
-      KIND_LABELS.fetch(normalize_kind(value), normalize_kind(value))
+      kind = normalize_kind(value)
+      key = KIND_LABEL_KEYS[kind]
+      return kind if key.nil?
+
+      Copy.t(key)
     end
 
     def kind_label
