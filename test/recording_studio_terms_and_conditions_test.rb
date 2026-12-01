@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.28.2", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.28.3", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -15,9 +15,9 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     gemspec = File.read(File.expand_path("../recording_studio_terms_and_conditions.gemspec", __dir__))
 
     assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
-    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.1.196"'
+    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.2.4"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_accessible", ">= 0.44.0", "< 2.0"'
-    assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.16.0", "< 3.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.25.0", "< 3.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_metrics", ">= 0.9.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_moveable", ">= 5.0", "< 7.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_publishable", ">= 1.0.0", "< 2.0"'
@@ -63,8 +63,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes gemfile, 'gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"'
     assert_includes root_gemfile, 'gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"'
     assert_includes gemfile, 'gem "recording_studio_broadcasts", "~> 0.7", github: "bowerbird-app/RecordingStudio_broadcasts", tag: "v0.7.0"'
-    assert_includes gemfile, 'gem "recording_studio_admin", "~> 2.20", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.20.0"'
-    assert_includes root_gemfile, 'gem "recording_studio_admin", "~> 2.20", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.20.0"'
+    assert_includes gemfile, 'gem "recording_studio_admin", "~> 2.25", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.0"'
+    assert_includes root_gemfile, 'gem "recording_studio_admin", "~> 2.25", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.0"'
     assert_includes gemfile, 'gem "recording_studio_api", "~> 1.21", github: "bowerbird-app/RecordingStudio_api", tag: "v1.21.2"'
     assert_includes root_gemfile, 'gem "recording_studio_api", "~> 1.21", github: "bowerbird-app/RecordingStudio_api", tag: "v1.21.2"'
     assert_includes gemfile, 'gem "recording_studio_moveable", "~> 6.1", github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.1.0"'
@@ -91,8 +91,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes gemfile, 'gem "recording_studio_root_switchable", "~> 0.17", github: "bowerbird-app/RecordingStudio_root_switchable", tag: "v0.17.0"'
     assert_includes gemfile, 'gem "recording_studio_cache", "~> 0.8", github: "bowerbird-app/RecordingStudio_cache", tag: "v0.8.0"'
     assert_includes root_gemfile, 'gem "recording_studio_cache", "~> 0.8", github: "bowerbird-app/RecordingStudio_cache", tag: "v0.8.0"'
-    assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"'
-    assert_includes root_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+    assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.4"'
+    assert_includes root_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.4"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_Internationalization", tag: "v0.3.0"'
     refute_includes gemspec, "recording_studio_internationalization"
     refute_includes gemfile, "recording_studio/v3.0.0"
@@ -856,8 +856,9 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes admin, "users agreed"
     refute_includes admin, 'title "Live"'
     refute_includes admin, 'title "Agrees"'
-    assert_includes admin, 'widget "widgets.terms.terms_agreed", view_variant: :compact'
-    assert_includes admin, 'widget "widgets.terms.privacy_agreed", view_variant: :compact'
+    assert_includes admin, "access_avatars false"
+    assert_includes admin, 'widget "widgets.terms.terms_agreed", view_variant: :card'
+    assert_includes admin, 'widget "widgets.terms.privacy_agreed", view_variant: :card'
     assert_includes admin, 'widget "widgets.terms.acceptances_over_time"'
     assert_includes admin, "terms_acceptances.over_time"
     assert_includes admin, 'link_label "Who agreed"'
@@ -872,7 +873,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes admin, "filter :agreed_privacy"
     assert_includes engine_source("app/controllers/recording_studio_terms_and_conditions/admin/terms_controller.rb"),
                     "/screens/recording_studio_terms"
-    refute_includes admin, "view_variant: :card"
+    refute_includes admin, "view_variant: :compact"
     assert_includes admin, "class TermsResource"
     assert_includes admin, 'admin_action "terms.show"'
     assert_includes admin, 'admin_action "terms.edit"'
@@ -937,15 +938,19 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes engine_source("lib/recording_studio_terms_and_conditions/sole_live.rb"), "status: \"draft\""
     assert_includes engine_source("lib/recording_studio_terms_and_conditions/terms_acceptance.rb"),
                     "sibling_terms_recording_ids"
-    assert File.exist?(engine_path("lib/recording_studio_terms_and_conditions/admin_widget_card.rb"))
-    assert_includes engine_source("lib/recording_studio_terms_and_conditions/engine.rb"),
+    refute File.exist?(engine_path("lib/recording_studio_terms_and_conditions/admin_widget_card.rb"))
+    refute_includes engine_source("lib/recording_studio_terms_and_conditions/engine.rb"),
                     "AdminWidgetCard"
+    refute_includes engine_source("lib/recording_studio_terms_and_conditions.rb"),
+                    "admin_widget_card"
     refute_includes engine_source("lib/recording_studio_terms_and_conditions/engine.rb"),
                     "FlatpackButtonHrefFromUrl"
     refute File.exist?(engine_path("lib/recording_studio_terms_and_conditions/flatpack_button_href_from_url.rb"))
-    assert_includes engine_source("lib/recording_studio_terms_and_conditions/engine.rb"),
+    refute_includes engine_source("lib/recording_studio_terms_and_conditions/engine.rb"),
                     "HideAdminAccessAvatars"
-    assert File.exist?(engine_path("lib/recording_studio_terms_and_conditions/hide_admin_access_avatars.rb"))
+    refute File.exist?(engine_path("lib/recording_studio_terms_and_conditions/hide_admin_access_avatars.rb"))
+    refute_includes engine_source("lib/recording_studio_terms_and_conditions.rb"),
+                    "hide_admin_access_avatars"
     assert_includes admin, 'admin_screen_path("recording_studio_terms")'
     assert_includes admin, "column :published"
     refute_includes admin, "column :category"
@@ -1038,9 +1043,13 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.28.3]"
+    assert_includes changelog, "Upgrade notes (0.28.2 → 0.28.3)"
+    assert_includes changelog, "compare/v0.28.3...HEAD"
+    assert_includes changelog, "compare/v0.28.2...v0.28.3"
+    assert_includes changelog, "access_avatars false"
     assert_includes changelog, "## [0.28.2]"
     assert_includes changelog, "Upgrade notes (0.28.1 → 0.28.2)"
-    assert_includes changelog, "compare/v0.28.2...HEAD"
     assert_includes changelog, "compare/v0.28.1...v0.28.2"
     assert_includes changelog, "kinds.terms"
     assert_includes changelog, "## [0.28.1]"
@@ -1092,6 +1101,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.28.2 to 0.28.3"
+    assert_includes notes, "access_avatars false"
     assert_includes notes, "Upgrade from 0.28.1 to 0.28.2"
     assert_includes notes, "kinds.privacy"
     assert_includes notes, "Upgrade from 0.28.0 to 0.28.1"
@@ -1105,6 +1116,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.28.2"
     assert_includes readme, "Upgrading from 0.28.1"
     assert_includes readme, "kinds.terms"
     assert_includes readme, "Upgrading from 0.28.0"

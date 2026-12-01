@@ -16,6 +16,10 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.28.2 to 0.28.3
+
+No Terms schema change. Pin `0.28.3`. Install Recording Studio Admin `>= 2.25.0` and Flatpack `>= 0.2.4`. The Terms section sets `access_avatars false`, so only that hub hides Accessible avatars and **+ Access**. Count widgets declare `view_variant: :card`. A copied `recording_studio_admin/sections/show` still shows avatars until it checks `@section.access_avatars`. Delete a host copy of the avatar or widget prepends. Delete `root_section:` from `recording_studio_admin_for`. The Terms hub is `/admin/sections/terms`.
+
 ## Upgrade from 0.28.1 to 0.28.2
 
 No Terms schema change. Pin `0.28.2`. Document kind labels are `recording_studio.terms_and_conditions.kinds.terms` and `kinds.privacy`. Add those keys to each host locale. `Terms::KIND_LABELS` is removed; use `kind_label_for`. An unknown kind stays the raw kind. The rest of staff Admin stays English.

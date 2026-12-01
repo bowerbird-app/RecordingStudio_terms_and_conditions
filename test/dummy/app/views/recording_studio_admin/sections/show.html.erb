@@ -5,7 +5,7 @@
      anchor: page_nav_anchor_url(default: RecordingStudioAdmin.configuration.default_mount_path),
      subtitle: @section.subtitle
    ) %>
-<% if access_recording.present? %>
+<% if access_recording.present? && @section.access_avatars %>
   <% recording_studio_page_nav_right do %>
     <%= recording_studio_accessible_avatars(access_recording, button_style: :ghost, button_size: :md) %>
   <% end %>

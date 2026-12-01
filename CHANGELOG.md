@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.3] - 2026-12-01
+
+### Changed
+- The Terms admin section sets `access_avatars false`. Accessible avatars and **+ Access** stay off that hub. Other admin sections keep them.
+- Terms hub count widgets declare `view_variant: :card`. The title stays above the count.
+- Gemspec requires `recording_studio_admin` `>= 2.25.0`, `< 3.0` and `flat_pack` `>= 0.2.4`. Development and the dummy pin Admin `v2.25.0` and Flatpack `v0.2.4`.
+- The dummy Terms hub is `/admin/sections/terms`. Admin 2.25 dropped `root_section`, so `/admin` is the admin home.
+
+### Removed
+- The helper prepend that blanked access avatars on every admin section.
+- The widget render prepend that forced the Terms count widgets onto the card variant.
+
+### Upgrade notes (0.28.2 → 0.28.3)
+- No Terms migration. Pin `0.28.3`.
+- Install Recording Studio Admin `>= 2.25.0` and Flatpack `>= 0.2.4`.
+- A copied `recording_studio_admin/sections/show` still shows avatars until it checks `@section.access_avatars`. Delete a host copy of the avatar or widget prepends.
+- Delete `root_section:` from `recording_studio_admin_for`. The Terms hub is `/admin/sections/terms`.
+
 ## [0.28.2] - 2026-12-01
 
 ### Changed
@@ -904,7 +922,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.3...HEAD
+[0.28.3]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.27.0...v0.28.0

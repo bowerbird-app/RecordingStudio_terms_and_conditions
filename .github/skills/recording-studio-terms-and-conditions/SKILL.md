@@ -7,7 +7,7 @@ description: Published Terms, clickwrap acceptance, and the host gate for Record
 
 This is the kit gem for **published Terms** and **clickwrap acceptance**. Do not invent a second acceptance table, accept screen, or post-auth redirect.
 
-Repo: [RecordingStudio_terms_and_conditions](https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions). Rubygems name: `recording_studio_terms_and_conditions`. Current version: **0.28.2**.
+Repo: [RecordingStudio_terms_and_conditions](https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions). Rubygems name: `recording_studio_terms_and_conditions`. Current version: **0.28.3**.
 
 ## Need
 
@@ -34,7 +34,7 @@ The install generator mounts the engine, copies migrations, and writes the initi
 
 - Register `RecordingStudioTermsAndConditions::Terms` in `recordable_types`.
 - Mount Publishable at `/` for `/terms/:uuid/:slug`.
-- Mount Admin, add an `AdminRoot`, enable `section :terms`, grant Accessible on that root. The Terms hub does not show **+ Access**. Writes use the registered Admin `terms` resource; switch to the Admin root before opening engine write URLs. Staff Admin HTML draft reads, writes, release, per-document agreement history (who-agreed show), and the people page need an admin on that root. The listing and the Admin hub Who agreed screen stay on view. Ops MCP authoring (`terms_create`, `terms_update`, unreleased outline reads, section and clause writes, `terms_release`) needs an admin on that root. `terms_documents` needs view.
+- Mount Admin `>= 2.25.0`, add an `AdminRoot`, enable `section :terms`, grant Accessible on that root. The Terms section sets `access_avatars false`, so that hub does not show **+ Access**. Count widgets use `view_variant: :card`. Writes use the registered Admin `terms` resource; switch to the Admin root before opening engine write URLs. Staff Admin HTML draft reads, writes, release, per-document agreement history (who-agreed show), and the people page need an admin on that root. The listing and the Admin hub Who agreed screen stay on view. Ops MCP authoring (`terms_create`, `terms_update`, unreleased outline reads, section and clause writes, `terms_release`) needs an admin on that root. `terms_documents` needs view.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Preview is `/recordings/:id/publishable/preview`.
 
 ## Domain
@@ -84,6 +84,10 @@ Or wrap a host clickwrap with `recording_studio_terms_scroll_to_end(require_scro
 Set `config.capture_request_provenance = true` only if the gem Agree screen should store IP and user agent (default off). Product config is `mount_path`, `app_name`, `require_scroll_to_end`, `capture_request_provenance`, `users_after_auth_path`, `gate_exempt_controllers`, and `actor_name_search`. There is no API key. `recording_studio_user` is not a gemspec dependency.
 
 Agree is still the post-auth destination. It has no PageNav. Live pending copy sits in closed Flatpack Collapse rows wrapping Content (one row per pending kind). First-time Accept PageTitle names the pending set (“Terms and Conditions”, “Privacy Policy”, or both). After any prior receipt, it uses “We have updated our…” for those kinds. No on-page re-accept Alert, and the gate does not flash. Continue-notice (`link: false` on Accept) and **Continue** stay at the bottom (no checkbox), including after someone has already agreed. Agreeing again to the same live copy keeps the original receipt time. The notice wrapper is `mt-3 mb-3` on Accept and create-password. Signup continue-notice, the signed-in gate, and Accept all read the shared library. The current workspace is not part of the check. Switching workspace does not ask again. A new published version still asks once.
+
+## Upgrade (0.28.2 → 0.28.3)
+
+No migrations. Install Recording Studio Admin `>= 2.25.0` and Flatpack `>= 0.2.4`. The Terms section sets `access_avatars false`. Count widgets use `view_variant: :card`. Delete `root_section:` from `recording_studio_admin_for`. The Terms hub is `/admin/sections/terms`.
 
 ## Upgrade (0.28.1 → 0.28.2)
 

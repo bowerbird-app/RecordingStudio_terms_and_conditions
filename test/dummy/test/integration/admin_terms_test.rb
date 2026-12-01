@@ -208,13 +208,13 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
       widgets.terms.privacy_agreed
       widgets.terms.acceptances_over_time
     ], usages.map(&:key)
-    assert_equal %i[compact compact], usages.first(2).map(&:view_variant)
+    assert_equal %i[card card], usages.first(2).map(&:view_variant)
     assert_nil usages.last.view_variant
+    assert_equal false, RecordingStudioTermsAndConditions::Admin::TermsSection.access_avatars
     assert_empty RecordingStudioTermsAndConditions::Admin::TermsScreen.widget_usages
     assert_empty RecordingStudioTermsAndConditions::Admin::AcceptancesScreen.widget_usages
-    assert RecordingStudioAdmin::WidgetRenderingHelper.ancestors.include?(
-      RecordingStudioTermsAndConditions::AdminWidgetCard
-    )
+    refute defined?(RecordingStudioTermsAndConditions::AdminWidgetCard)
+    refute defined?(RecordingStudioTermsAndConditions::HideAdminAccessAvatars)
     keys = AdminRoot.recording_studio_admin_section_keys_for(@admin_root, @admin_recording, nil)
     assert_includes keys, "terms"
   end
@@ -388,7 +388,7 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
       slug: "house-rules-#{SecureRandom.hex(3)}"
     )
 
-    get "/admin"
+    get "/admin/sections/terms"
     assert_response :success
     edit_path = RecordingStudioTermsAndConditions.admin_term_path(recording)
     assert_select "a[href=?][data-fp-style=secondary]", edit_path, text: "Edit Terms"
@@ -403,7 +403,7 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
     publish_live_kind!(root, kind: "terms_and_condition", title: "House rules", slug: "house-rules-#{SecureRandom.hex(3)}")
     publish_live_kind!(root, kind: "privacy_policy", title: "Quiet privacy", slug: "quiet-privacy-#{SecureRandom.hex(3)}")
 
-    get "/admin"
+    get "/admin/sections/terms"
     assert_response :success
     refute_select "header.fp-top-nav"
     assert_includes response.body, "Terms and Conditions"
@@ -422,17 +422,18 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Every version"
     refute_includes response.body, "Old versions"
     refute_includes response.body, "Who agreed"
-    assert_includes response.body, "widget_view_variant=compact"
-    refute_includes response.body, "widget_view_variant=card"
+    assert_includes response.body, "widget_view_variant=card"
+    refute_includes response.body, "widget_view_variant=compact"
     refute_includes response.body, "+ Access"
+    refute_includes response.body, "/accesses"
     refute_includes response.body, "Terms demo"
     refute_select "a", text: "Sign out"
 
-    get "/admin/sections"
-    assert_redirected_to "/admin"
+    get "/admin"
+    assert_response :success
 
-    get "/admin/sections/terms"
-    assert_redirected_to "/admin"
+    get "/admin/sections"
+    assert_response :success
   end
 
   test "engine admin pages require the Admin root, not a workspace" do
@@ -490,7 +491,7 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
     assert_operator titles.index("Live rules"), :<, titles.index("Older draft")
 
     get "/admin/sections/terms/widgets/widgets.terms.terms_agreed",
-        params: { widget_usage_index: 0, widget_view_variant: "compact" },
+        params: { widget_usage_index: 0, widget_view_variant: "card" },
         headers: { "Sec-Fetch-Dest" => "empty", "Turbo-Frame" => "widget" }
     assert_response :success
     assert_includes response.body, "Terms and conditions"
@@ -498,7 +499,7 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "text-5xl"
 
     get "/admin/sections/terms/widgets/widgets.terms.privacy_agreed",
-        params: { widget_usage_index: 1, widget_view_variant: "compact" },
+        params: { widget_usage_index: 1, widget_view_variant: "card" },
         headers: { "Sec-Fetch-Dest" => "empty", "Turbo-Frame" => "widget" }
     assert_response :success
     assert_includes response.body, "Privacy Policy"

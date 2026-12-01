@@ -6,10 +6,10 @@ source "https://rubygems.org"
 gemspec
 
 # Kit gems are not published to RubyGems; resolve gemspec pins from GitHub.
-gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"
+gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.4"
 gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"
 gem "recording_studio_accessible", "~> 0.58", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.58.0"
-gem "recording_studio_admin", "~> 2.20", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.20.0"
+gem "recording_studio_admin", "~> 2.25", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.0"
 # Publishable 1.5 and Attachable 0.34 depend on API. Not a gemspec dependency of this gem.
 gem "recording_studio_api", "~> 1.21", github: "bowerbird-app/RecordingStudio_api", tag: "v1.21.2"
 gem "recording_studio_attachable", "~> 0.34", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.34.0"

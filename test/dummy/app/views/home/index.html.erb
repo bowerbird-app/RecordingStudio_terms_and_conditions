@@ -14,13 +14,13 @@
         style: :secondary,
         url: "/recording_studio_root_switchable/v1/root_switch?scope=all_workspaces",
         method: :patch,
-        params: { root_switch: { root_recording_id: admin_recording.id, return_to: "/admin" } }
+        params: { root_switch: { root_recording_id: admin_recording.id, return_to: "/admin/sections/terms" } }
       ) %>
     <% else %>
       <%= render FlatPack::Button::Component.new(
         text: "Admin",
         style: :secondary,
-        href: "/admin"
+        href: "/admin/sections/terms"
       ) %>
     <% end %>
     <% if (terms_page = dummy_published_page_url(RecordingStudioTermsAndConditions::Terms::KIND_TERMS)) %>

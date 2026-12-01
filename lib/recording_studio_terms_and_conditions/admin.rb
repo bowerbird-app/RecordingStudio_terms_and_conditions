@@ -12,6 +12,7 @@ module RecordingStudioTermsAndConditions
       title "Terms and Conditions"
       subtitle "Write them, publish them, see who agreed"
       blast_radius :site
+      access_avatars false
 
       link :terms_page,
            text: "Terms and Condition page",
@@ -40,8 +41,8 @@ module RecordingStudioTermsAndConditions
       link :agrees,
            text: "Admin Sections",
            url: ->(context) { context.admin_screen_path("recording_studio_terms_acceptances") }
-      widget "widgets.terms.terms_agreed", view_variant: :compact
-      widget "widgets.terms.privacy_agreed", view_variant: :compact
+      widget "widgets.terms.terms_agreed", view_variant: :card
+      widget "widgets.terms.privacy_agreed", view_variant: :card
       widget "widgets.terms.acceptances_over_time"
     end
 
