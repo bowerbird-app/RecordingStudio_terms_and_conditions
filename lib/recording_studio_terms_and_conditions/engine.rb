@@ -160,15 +160,6 @@ module RecordingStudioTermsAndConditions
         admin.reset_definition_constants! if admin.respond_to?(:reset_definition_constants!)
         load File.expand_path("admin.rb", __dir__)
         RecordingStudioTermsAndConditions::Admin.register!
-        helper = RecordingStudioAdmin::WidgetRenderingHelper
-        unless helper.ancestors.include?(RecordingStudioTermsAndConditions::AdminWidgetCard)
-          helper.prepend RecordingStudioTermsAndConditions::AdminWidgetCard
-        end
-        hide_access = RecordingStudioTermsAndConditions::HideAdminAccessAvatars
-        if defined?(RecordingStudioAdmin::ApplicationController)
-          admin_helpers = RecordingStudioAdmin::ApplicationController._helpers
-          admin_helpers.prepend hide_access unless admin_helpers.ancestors.include?(hide_access)
-        end
       end
     end
 

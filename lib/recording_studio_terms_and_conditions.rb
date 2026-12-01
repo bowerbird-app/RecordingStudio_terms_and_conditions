@@ -34,8 +34,6 @@ require "recording_studio_terms_and_conditions/forces_acceptance"
 require "recording_studio_terms_and_conditions/signup_registration"
 require "recording_studio_terms_and_conditions/actor_search"
 require "recording_studio_terms_and_conditions/acceptance_gate_installer"
-require "recording_studio_terms_and_conditions/admin_widget_card"
-require "recording_studio_terms_and_conditions/hide_admin_access_avatars"
 require "recording_studio_terms_and_conditions/admin" if defined?(RecordingStudioAdmin)
 require "recording_studio_terms_and_conditions/metrics"
 require "recording_studio_terms_and_conditions/api"

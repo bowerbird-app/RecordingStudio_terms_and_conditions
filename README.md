@@ -73,8 +73,8 @@ Sign in at `/users/sign_in`: email first (**Continue with email**), then passwor
 - `/` — dummy app home page
 - `/users/sign_in` — Users Auth sign-in (email, then password)
 - `/recording_studio_terms_and_conditions/acceptance` — Agree (clickwrap) screen. The engine root redirects here.
-- `/admin` — Recording Studio Admin Terms and Conditions hub (Edit Terms, Edit Privacy Policy, agree counts, and agrees over time)
-- `/admin/sections` and `/admin/sections/terms` — redirect to `/admin`
+- `/admin` — Recording Studio Admin home
+- `/admin/sections/terms` — Terms and Conditions hub (Edit Terms, Edit Privacy Policy, agree counts, and agrees over time)
 - `/recording_studio_terms_and_conditions/admin/terms` — redirects to `/admin/screens/recording_studio_terms`. The document, its sections, and its clauses stay on the engine. Switch to the Admin root first.
 - `/terms/:uuid/:slug` — public published Terms
 - `/recording_studio` — redirect to `/` while the mounted Recording Studio engine remains data/API-focused
@@ -195,6 +195,10 @@ Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay Engli
 ## Upgrading from 0.28.1
 
 Bump to **0.28.2**. No Terms schema change. Kind labels are `recording_studio.terms_and_conditions.kinds.terms` and `kinds.privacy`. Add those keys to each host locale. `Terms::KIND_LABELS` is removed. The rest of staff Admin stays English.
+
+## Upgrading from 0.28.2
+
+Bump to **0.28.3**. No Terms schema change. Install Recording Studio Admin `>= 2.25.0` and Flatpack `>= 0.2.4`. The Terms hub hides Accessible avatars with `access_avatars false` on that section. Count widgets use `view_variant: :card`. A copied admin section page still shows avatars until it checks `@section.access_avatars`. Delete `root_section:` from `recording_studio_admin_for`. The Terms hub is `/admin/sections/terms`.
 
 ## Upgrading from 0.28.0
 
@@ -564,7 +568,7 @@ See the [FlatPack README](https://github.com/bowerbird-app/flatpack) for full do
 | TailwindCSS     | 4       |
 | RecordingStudio | 7 (`>= 7.0`, `< 8.0` in the gemspec; dummy GitHub tag `v7.8.0`) |
 | Accessible      | gemspec `>= 0.44.0`, `< 2.0`; dummy GitHub tag `v0.58.0` |
-| Admin           | gemspec `>= 2.16.0`, `< 3.0`; dummy GitHub tag `v2.20.0` |
+| Admin           | gemspec `>= 2.25.0`, `< 3.0`; dummy GitHub tag `v2.25.0` |
 | Trashable       | dummy GitHub tag `v1.3.0` (`require: false`; `Recording.kept`) |
 | Users           | dummy GitHub tag `v0.42.1` only. Not a gemspec dependency |
 | Publishable     | gemspec `>= 1.0.0`, `< 2.0`; dummy GitHub tag `v1.5.0` |
@@ -576,7 +580,7 @@ See the [FlatPack README](https://github.com/bowerbird-app/flatpack) for full do
 | Metrics         | gemspec `>= 0.9.0`, `< 2.0`; dummy GitHub tag `v0.10.0` |
 | Moveable        | gemspec `>= 5.0`, `< 7.0`; dummy GitHub tag `v6.1.0` |
 | Icons           | dummy GitHub tag `v0.5.0` |
-| FlatPack        | gemspec `>= 0.1.196`; dummy GitHub tag `v0.2.0` |
+| FlatPack        | gemspec `>= 0.2.4`; dummy GitHub tag `v0.2.4` |
 | Broadcasts      | dummy GitHub tag `v0.7.0` (`require: false`; outline order test) |
 | Notifications   | dummy GitHub tag `v0.21.0` (Users email codes) |
 | Internationalization | dummy GitHub tag `v0.3.0` (not in the gemspec) |
