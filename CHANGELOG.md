@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Default `recording_studio_terms_continue_notice` and `recording_studio_terms_agree` no longer name the Privacy Policy. Render `recording_studio_terms_privacy_link` to link the published `/privacy/:uuid/:slug` page. That link does not write a receipt. Passing a privacy document in `pending:` still names it in the agreement sentence. The host then calls `accept!` for that document.
 - Agree titles are `accept.first.terms` and `accept.updated.terms`. `terms_accept_page_title` no longer takes `pending:`. The keys `accept.first.privacy`, `accept.first.both`, `accept.updated.privacy`, and `accept.updated.both` are removed.
 - The Agree document button is `accept.view_terms` ("View terms and conditions"). The modal still shows the document title, the version date, and the full wording.
+- The Agree title, document button, and **Agree and continue** are centered in the column. The modal wording stays left-aligned.
 
 ### Upgrade notes (0.30.0 → 0.31.0)
 - No Terms migration. Pin `0.31.0`.

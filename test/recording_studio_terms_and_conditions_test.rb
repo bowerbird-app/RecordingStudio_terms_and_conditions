@@ -382,7 +382,10 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes agree, "FlatPack::Modal::Component"
     assert_includes agree, "max-w-xl"
     assert_includes agree, "pt-8"
-    assert_includes agree, "justify-end"
+    assert_includes agree, "justify-center"
+    assert_includes agree, "items-center"
+    assert_includes agree, 'class: "text-center"'
+    refute_includes agree, "justify-end"
     refute_includes agree, "FlatPack::Collapse::Component"
     assert_includes agree, "terms_accept_page_title(@terms, reaccepting: @reaccepting)"
     assert_includes agree, 'text: terms_copy("accept.view_terms")'

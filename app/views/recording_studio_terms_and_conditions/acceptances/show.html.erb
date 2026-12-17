@@ -10,10 +10,11 @@
   <% else %>
     <%= render FlatPack::PageTitle::Component.new(
       title: terms_accept_page_title(@terms, reaccepting: @reaccepting),
-      variant: :h1
+      variant: :h1,
+      class: "text-center"
     ) %>
 
-    <div class="flex flex-col items-start gap-3">
+    <div class="flex flex-col items-center gap-3">
       <% agree_documents.each_with_index do |document, index| %>
         <% modal_id = "agree-document-#{index}" %>
         <%= render FlatPack::Button::Component.new(
@@ -40,7 +41,7 @@
       <% if @return_to.present? %>
         <%= hidden_field_tag :return_to, @return_to %>
       <% end %>
-      <div class="flex justify-end">
+      <div class="flex justify-center">
         <%= recording_studio_terms_agree_button(
           require_scroll_to_end: false,
           text: terms_copy("accept.continue")

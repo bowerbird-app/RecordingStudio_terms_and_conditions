@@ -58,7 +58,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, published_on
     refute_includes response.body.gsub(/data-fp-copy="[^"]*"/, ""), "ago"
     refute_includes response.body, "Read the full terms"
-    assert_select "div.justify-end button[type=submit]", text: "Agree and continue"
+    assert_select "div.justify-center button[type=submit]", text: "Agree and continue"
     assert_select 'button[type=submit][data-fp-style="primary"]', text: "Agree and continue"
     refute_includes response.body, "Agree again"
     assert_select "button[type=submit]", text: "Agree", count: 0

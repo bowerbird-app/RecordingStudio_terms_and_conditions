@@ -150,7 +150,7 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     assert_select "#agree-document-1", count: 0
     assert_select "#agree-document-0", text: /Be kind/
     assert_select "div.max-w-xl"
-    assert_select "div.justify-end button[type=submit]", text: "Agree and continue"
+    assert_select "div.justify-center button[type=submit]", text: "Agree and continue"
     assert_select "[data-controller='flat-pack--collapse']", count: 0
     assert_select "div.mt-3.mb-3", count: 0
     assert_select "div.mt-3.mb-6", count: 0

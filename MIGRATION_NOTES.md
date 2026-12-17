@@ -32,7 +32,7 @@ Admin still creates, edits, publishes, and histories a Privacy Policy. The publi
 
 `RecordingStudio_onboarding` calls `requires_acceptance?` before onboarding, so it waits only on Terms and Conditions. `featured_in` still prepends its gate root helper. A privacy publish there no longer blocks signed-in pages. `RecordingStudio_pages` uses the standard initializer and picks up the same gate when it pins `0.31.0`.
 
-Delete host translations of `accept.first.privacy`, `accept.first.both`, `accept.updated.privacy`, and `accept.updated.both`. Agree titles are `accept.first.terms` and `accept.updated.terms`. `terms_accept_page_title` no longer takes `pending:`. Delete that argument from a host call. The document button is `accept.view_terms` ("View terms and conditions"). Add that key to each host locale. The modal still shows the document title, the version date, and the full wording.
+Delete host translations of `accept.first.privacy`, `accept.first.both`, `accept.updated.privacy`, and `accept.updated.both`. Agree titles are `accept.first.terms` and `accept.updated.terms`. `terms_accept_page_title` no longer takes `pending:`. Delete that argument from a host call. The document button is `accept.view_terms` ("View terms and conditions"). Add that key to each host locale. The modal still shows the document title, the version date, and the full wording. The title, the document button, and **Agree and continue** are centered in the column. The modal wording stays left-aligned.
 
 ## Upgrade from 0.29.0 to 0.30.0
 
