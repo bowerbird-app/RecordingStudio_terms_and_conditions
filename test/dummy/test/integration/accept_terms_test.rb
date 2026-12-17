@@ -43,7 +43,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     assert_select "a.flat-pack-link[data-modal-id]", count: 0
     assert_select "button[type=button][data-modal-id='agree-document-0']", text: "Studio Terms", count: 1
     assert_select "[data-controller='flat-pack--modal']", count: 1
-    assert_select "div.max-w-xl", count: 1
+    assert_select "div.max-w-xl.pt-8", count: 1
     assert_select "#agree-document-0 h1", text: "Studio Terms", count: 1
     assert_select "#agree-document-0 h2", count: 0
     assert_select "#agree-document-0", text: /Be kind/

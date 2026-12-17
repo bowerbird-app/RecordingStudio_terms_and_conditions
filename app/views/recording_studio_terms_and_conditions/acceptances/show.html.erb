@@ -1,7 +1,7 @@
 <% agree_documents = Array(@pending_terms).compact.presence || Array(@terms).compact %>
 <% terms_skip_page_nav %>
 
-<div class="mx-auto w-full max-w-xl space-y-4">
+<div class="mx-auto w-full max-w-xl space-y-4 pt-8">
   <% if agree_documents.blank? %>
     <%= render FlatPack::EmptyState::Component.new(
       title: terms_copy("accept.empty_title"),
