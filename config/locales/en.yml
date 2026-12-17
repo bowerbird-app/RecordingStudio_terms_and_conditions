@@ -14,13 +14,10 @@ en:
       accept:
         first:
           terms: "Terms and Conditions"
-          privacy: "Privacy Policy"
-          both: "Terms and Conditions and Privacy Policy"
         updated:
           terms: "We have updated our terms and conditions."
-          privacy: "We have updated our privacy policy."
-          both: "We have updated our terms and conditions and privacy policy."
         continue: "Agree and continue"
+        view_terms: "View terms and conditions"
         empty_title: "Nothing to agree to yet"
         empty_description: "Someone still needs to publish terms."
         heading_fallback: "Terms and Conditions"

@@ -28,16 +28,16 @@ module RecordingStudioTermsAndConditions
         handler: PendingPublishedList,
         title: "List pending published terms",
         summary: "List pending Terms.",
-        description: "Lists live Terms documents the person has not agreed to yet. " \
-                     "Each document is the legal copy for one kind (Terms or Privacy Policy)."
+        description: "Lists the live Terms and Conditions the person has not agreed to yet. " \
+                     "A published Privacy Policy is not in this list."
       }.freeze,
       terms_current_published_for: {
         http_verb: :get,
         handler: CurrentPublishedFor,
         title: "Show current published terms",
         summary: "Show current published Terms.",
-        description: "Shows the live Terms document for a kind. Pass kind, or it defaults to terms_and_condition. " \
-                     "That document is the copy people agree to.",
+        description: "Shows the live document for a kind. Pass kind, or it defaults to terms_and_condition. " \
+                     "terms_and_condition is the copy people agree to. privacy_policy is the published Privacy Policy.",
         kind_field: true
       }.freeze,
       terms_accepted: {
@@ -45,8 +45,9 @@ module RecordingStudioTermsAndConditions
         handler: Accepted,
         title: "Show accepted terms",
         summary: "Check Terms acceptance.",
-        description: "Says whether the person has agreed to the live Terms document for a kind. " \
-                     "Pass kind, or it defaults to terms_and_condition.",
+        description: "Says whether the person has a receipt for the live document of a kind. " \
+                     "Pass kind, or it defaults to terms_and_condition. " \
+                     "The gate requires a receipt only for terms_and_condition.",
         kind_field: true
       }.freeze
     }.freeze

@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.30.0", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.31.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -279,6 +279,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes acceptance, "current_published_by_kind"
     assert_includes acceptance, "def accepted_any?(actor)"
     assert_includes acceptance, "Terms::KINDS"
+    assert_includes acceptance, "Terms::CLICKWRAP_KINDS"
+    assert_includes acceptance, "Terms.clickwrap?"
     assert File.exist?(engine_path("lib/recording_studio_terms_and_conditions/kind_presence.rb"))
     refute File.exist?(engine_path("lib/recording_studio_terms_and_conditions/category_uniqueness.rb"))
     refute File.exist?(engine_path("lib/recording_studio_terms_and_conditions/category_coverage.rb"))
@@ -366,9 +368,9 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes agree, "recording_studio_terms_agree("
     refute_includes agree, "recording_studio_terms_continue_notice"
     refute_includes agree, "mb-6"
-    assert_includes agree, "pending: agree_documents"
+    assert_includes agree, "agree_documents.each_with_index"
     refute_includes agree, "link: false"
-    assert_includes agree, "terms_agree_heading"
+    assert_includes agree, 'terms_copy("accept.view_terms")'
     assert_includes agree, "terms_accept_page_title"
     refute_includes agree, "terms_heading_date"
     refute_includes agree, "FlatPack::SectionTitle::Component"
@@ -379,10 +381,15 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes agree, "FlatPack::Button::Component"
     assert_includes agree, "FlatPack::Modal::Component"
     assert_includes agree, "max-w-xl"
-    assert_includes agree, "justify-end"
+    assert_includes agree, "pt-8"
+    assert_includes agree, "justify-center"
+    assert_includes agree, "items-center"
+    assert_includes agree, 'class: "text-center"'
+    refute_includes agree, "justify-end"
     refute_includes agree, "FlatPack::Collapse::Component"
-    assert_includes agree, "terms_accept_page_title(@terms, reaccepting: @reaccepting, pending: agree_documents)"
-    assert_includes agree, "text: terms_agree_heading(document)"
+    assert_includes agree, "terms_accept_page_title(@terms, reaccepting: @reaccepting)"
+    assert_includes agree, 'text: terms_copy("accept.view_terms")'
+    refute_includes agree, "terms_agree_heading(document)"
     refute_includes agree, "title: terms_agree_heading"
     refute_includes agree, 'title: "Terms"'
     refute_includes agree, "-mt-5 mb-6"
@@ -419,14 +426,15 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes copy_helper, "def terms_agree_heading"
     assert_includes copy_helper, "def terms_accept_page_title"
     assert_includes copy_helper, 'Copy.t("accept.updated.terms")'
-    assert_includes copy_helper, 'Copy.t("accept.updated.privacy")'
-    assert_includes copy_helper, 'Copy.t("accept.updated.both")'
-    assert_includes copy_helper, 'Copy.t("accept.first.both")'
+    assert_includes copy_helper, 'Copy.t("accept.first.terms")'
+    refute_includes copy_helper, 'Copy.t("accept.updated.privacy")'
+    refute_includes copy_helper, 'Copy.t("accept.updated.both")'
+    refute_includes copy_helper, 'Copy.t("accept.first.both")'
     locales = engine_source("config/locales/en.yml")
     assert_includes locales, "We have updated our terms and conditions."
-    assert_includes locales, "We have updated our privacy policy."
-    assert_includes locales, "We have updated our terms and conditions and privacy policy."
-    assert_includes locales, "Terms and Conditions and Privacy Policy"
+    refute_includes locales, "We have updated our privacy policy."
+    refute_includes locales, "We have updated our terms and conditions and privacy policy."
+    refute_includes locales, "Terms and Conditions and Privacy Policy"
     assert_includes copy_helper, "def terms_users_subtitle"
     refute_includes copy_helper, "def terms_agree_subtitle"
     assert_includes helper, "requires_acceptance?"
@@ -1079,9 +1087,12 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.31.0]"
+    assert_includes changelog, "Upgrade notes (0.30.0 → 0.31.0)"
+    assert_includes changelog, "compare/v0.31.0...HEAD"
+    assert_includes changelog, "compare/v0.30.0...v0.31.0"
     assert_includes changelog, "## [0.30.0]"
     assert_includes changelog, "Upgrade notes (0.29.0 → 0.30.0)"
-    assert_includes changelog, "compare/v0.30.0...HEAD"
     assert_includes changelog, "compare/v0.29.0...v0.30.0"
     assert_includes changelog, "Agree and continue"
     assert_includes changelog, "## [0.29.0]"
@@ -1145,6 +1156,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.30.0 to 0.31.0"
     assert_includes notes, "Upgrade from 0.29.0 to 0.30.0"
     assert_includes notes, "Upgrade from 0.28.3 to 0.29.0"
     assert_includes notes, "page_nav_button_group"
@@ -1163,6 +1175,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.30.0"
     assert_includes readme, "Upgrading from 0.29.0"
     assert_includes readme, "Upgrading from 0.28.3"
     assert_includes readme, "register_page_nav"

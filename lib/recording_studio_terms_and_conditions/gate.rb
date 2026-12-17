@@ -3,7 +3,7 @@
 module RecordingStudioTermsAndConditions
   # Clickwrap gate registered on Recording Studio as
   # recording_studio_terms_and_conditions.acceptance.
-  # The check follows pending_published_list (live Terms the actor has not accepted).
+  # The check follows pending_published_list (live Terms and Conditions the actor has not accepted).
   module Gate
     GATE_NAME = "recording_studio_terms_and_conditions.acceptance"
     CHECK_NAME = "pending"

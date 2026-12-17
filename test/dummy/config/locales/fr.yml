@@ -14,13 +14,10 @@ fr:
       accept:
         first:
           terms: "Conditions générales"
-          privacy: "Politique de confidentialité"
-          both: "Conditions générales et politique de confidentialité"
         updated:
           terms: "Nous avons mis à jour nos conditions générales."
-          privacy: "Nous avons mis à jour notre politique de confidentialité."
-          both: "Nous avons mis à jour nos conditions générales et notre politique de confidentialité."
         continue: "Accepter et continuer"
+        view_terms: "Voir les conditions générales"
         empty_title: "Rien à accepter pour le moment"
         empty_description: "Il reste à publier des conditions pour cet espace."
         heading_fallback: "Conditions générales"

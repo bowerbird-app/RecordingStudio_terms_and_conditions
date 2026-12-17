@@ -5,7 +5,9 @@ module RecordingStudioTermsAndConditions
   # This gem does not depend on it. Hosts that skip MCP keep the UI and API only.
   module McpCopy
     DOCUMENT =
-      "A Terms document is the legal copy people agree to. One lineage per kind lives on the shared library. " \
+      "terms_and_condition is the legal copy people agree to. " \
+      "privacy_policy is published and does not require acceptance. " \
+      "One lineage per kind lives on the shared library. " \
       "Kinds are terms_and_condition and privacy_policy. Sections and clauses sit under that document. " \
       "Release makes a live version."
 

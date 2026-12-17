@@ -8,6 +8,7 @@ module RecordingStudioTermsAndConditions
     KIND_TERMS = "terms_and_condition"
     KIND_PRIVACY = "privacy_policy"
     KINDS = [KIND_TERMS, KIND_PRIVACY].freeze
+    CLICKWRAP_KINDS = [KIND_TERMS].freeze
     KIND_LABEL_KEYS = {
       KIND_TERMS => "kinds.terms",
       KIND_PRIVACY => "kinds.privacy"
@@ -50,6 +51,10 @@ module RecordingStudioTermsAndConditions
 
     def self.normalize_kind(value)
       value.to_s.presence || DEFAULT_KIND
+    end
+
+    def self.clickwrap?(kind)
+      CLICKWRAP_KINDS.include?(normalize_kind(kind))
     end
 
     def self.kind_label_for(value)

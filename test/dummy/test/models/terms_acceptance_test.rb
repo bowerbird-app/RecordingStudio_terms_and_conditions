@@ -408,6 +408,44 @@ class TermsAcceptanceTest < ActiveSupport::TestCase
     refute RecordingStudioTermsAndConditions.accepted?(@actor)
   end
 
+  test "pending acceptance ignores a privacy policy and reaccepting actors stay empty for it" do
+    unpublish_live_terms!
+    terms = record_terms("Terms v1", "Be kind.")
+    publish_terms!(terms, slug: "click-#{SecureRandom.hex(4)}")
+    privacy = record_terms(
+      "Privacy v1",
+      "Private.",
+      kind: RecordingStudioTermsAndConditions::Terms::KIND_PRIVACY
+    )
+
+    assert_raises(RecordingStudioTermsAndConditions::NotLive) do
+      RecordingStudioTermsAndConditions.accept!(@actor, privacy, source: "clickwrap")
+    end
+
+    publish_terms!(privacy, slug: "priv-#{SecureRandom.hex(4)}")
+    assert_equal [terms.recordable], RecordingStudioTermsAndConditions.pending_published_list(@actor)
+    assert RecordingStudioTermsAndConditions.requires_acceptance?(@actor)
+    assert_equal privacy.recordable,
+                 RecordingStudioTermsAndConditions.current_published_for(kind: "privacy_policy")
+
+    RecordingStudioTermsAndConditions.accept!(@actor, terms, source: "clickwrap")
+    refute RecordingStudioTermsAndConditions.requires_acceptance?(@actor)
+
+    revised = privacy.root_recording.revise(privacy, actor: library_writer(@actor)) { |doc| doc.body = "Private more." }
+    publish_terms!(revised, slug: "priv-v2-#{SecureRandom.hex(4)}")
+    refute RecordingStudioTermsAndConditions.requires_acceptance?(@actor)
+    refute RecordingStudioTermsAndConditions.reaccepting?(@actor)
+    assert_empty RecordingStudioTermsAndConditions.reaccepting_actors_for(
+      recording_id: revised.id,
+      terms_id: revised.recordable.id
+    )
+
+    receipt = RecordingStudioTermsAndConditions.accept!(@actor, revised, source: "clickwrap")
+    again = RecordingStudioTermsAndConditions.accept!(@actor, revised, source: "clickwrap")
+    assert_equal receipt.id, again.id
+    assert RecordingStudioTermsAndConditions.accepted?(@actor, kind: "privacy_policy")
+  end
+
   test "accepted_any? is true after any Terms or Privacy Policy receipt" do
     refute RecordingStudioTermsAndConditions.accepted_any?(@actor)
     refute RecordingStudioTermsAndConditions.accepted_any?(nil)

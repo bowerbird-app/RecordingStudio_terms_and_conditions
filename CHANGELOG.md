@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-17
+
+### Breaking
+- The forced Agree screen and the acceptance gate follow live Terms and Conditions only. Publishing or revising a Privacy Policy does not send people to Agree and does not block the app.
+- `pending_published_list`, `pending_published_for`, `requires_acceptance?`, and `reaccepting?` ignore `privacy_policy`. Gate pending is 0 or 1.
+- `terms_pending_published_list` returns that same list. `terms_current_published_for` still returns the published Privacy Policy when `kind` is `privacy_policy`. `terms_accepted` still reports a privacy receipt when one exists.
+- `reaccepting_actors_for` returns an empty list for a Privacy Policy. The `published.recording_studio_terms_and_conditions` hook still fires for that publish, and SoleLive still keeps one live document per kind.
+- Signup and the Agree screen write a receipt for Terms and Conditions only. `accept!` still accepts a live Privacy Policy when a host calls it, still raises `NotLive` for a draft, and stays idempotent. There is still no API accept action.
+- Default `recording_studio_terms_continue_notice` and `recording_studio_terms_agree` no longer name the Privacy Policy. Render `recording_studio_terms_privacy_link` to link the published `/privacy/:uuid/:slug` page. That link does not write a receipt. Passing a privacy document in `pending:` still names it in the agreement sentence. The host then calls `accept!` for that document.
+- Agree titles are `accept.first.terms` and `accept.updated.terms`. `terms_accept_page_title` no longer takes `pending:`. The keys `accept.first.privacy`, `accept.first.both`, `accept.updated.privacy`, and `accept.updated.both` are removed.
+- The Agree document button is `accept.view_terms` ("View terms and conditions"). The modal still shows the document title, the version date, and the full wording.
+- The Agree title, document button, and **Agree and continue** are centered in the column. The modal wording stays left-aligned.
+
+### Upgrade notes (0.30.0 → 0.31.0)
+- No Terms migration. Pin `0.31.0`.
+- Hosts that collected a Privacy Policy receipt from the gate, Agree, or signup stop doing that. Old receipts stay. `:terms_acceptances` still counts those rows and still groups by kind.
+- A host that still wants a privacy receipt calls `accept!` on that live document. The gate will not ask for it.
+- `RecordingStudio_onboarding` defers onboarding through `requires_acceptance?`, so it now waits only on Terms and Conditions.
+- `featured_in` prepends its gate root helper and ships a Privacy Policy. After this pin, a privacy publish does not block signed-in pages. Public `/privacy/:uuid/:slug` stays reachable.
+- `RecordingStudio_pages` uses the standard Terms initializer. The same gate change applies when it pins `0.31.0`.
+- Delete host translations of the removed Agree title keys. Add `accept.view_terms` for the document button.
+
 ## [0.30.0] - 2026-12-17
 
 ### Changed
@@ -951,7 +973,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.3...v0.29.0
 [0.28.3]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.2...v0.28.3

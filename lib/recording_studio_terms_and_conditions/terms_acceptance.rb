@@ -42,6 +42,7 @@ module RecordingStudioTermsAndConditions
       def reaccepting_actors_for(recording_id:, terms_id:)
         recording, terms = live_current_version(recording_id, terms_id)
         return [] if recording.blank? || terms.blank?
+        return [] unless Terms.clickwrap?(terms.kind)
 
         older_actors_for(recording, terms) - current_actors_for(recording, terms)
       end
@@ -60,7 +61,7 @@ module RecordingStudioTermsAndConditions
       end
 
       def pending_published_list(actor, *)
-        Terms::KINDS.filter_map do |kind|
+        Terms::CLICKWRAP_KINDS.filter_map do |kind|
           terms = current_published_for(kind: kind)
           next if terms.blank?
           next if actor.present? && accepted?(actor, kind: kind)

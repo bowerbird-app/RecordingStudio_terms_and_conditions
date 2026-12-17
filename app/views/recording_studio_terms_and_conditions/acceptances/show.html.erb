@@ -1,7 +1,7 @@
 <% agree_documents = Array(@pending_terms).compact.presence || Array(@terms).compact %>
 <% terms_skip_page_nav %>
 
-<div class="mx-auto w-full max-w-xl space-y-4">
+<div class="mx-auto w-full max-w-xl space-y-4 pt-8">
   <% if agree_documents.blank? %>
     <%= render FlatPack::EmptyState::Component.new(
       title: terms_copy("accept.empty_title"),
@@ -9,15 +9,16 @@
     ) %>
   <% else %>
     <%= render FlatPack::PageTitle::Component.new(
-      title: terms_accept_page_title(@terms, reaccepting: @reaccepting, pending: agree_documents),
-      variant: :h1
+      title: terms_accept_page_title(@terms, reaccepting: @reaccepting),
+      variant: :h1,
+      class: "text-center"
     ) %>
 
-    <div class="flex flex-col items-start gap-3">
+    <div class="flex flex-col items-center gap-3">
       <% agree_documents.each_with_index do |document, index| %>
         <% modal_id = "agree-document-#{index}" %>
         <%= render FlatPack::Button::Component.new(
-          text: terms_agree_heading(document),
+          text: terms_copy("accept.view_terms"),
           style: :secondary,
           type: "button",
           data: { modal_id: modal_id }
@@ -40,7 +41,7 @@
       <% if @return_to.present? %>
         <%= hidden_field_tag :return_to, @return_to %>
       <% end %>
-      <div class="flex justify-end">
+      <div class="flex justify-center">
         <%= recording_studio_terms_agree_button(
           require_scroll_to_end: false,
           text: terms_copy("accept.continue")

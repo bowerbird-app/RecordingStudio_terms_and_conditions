@@ -37,6 +37,7 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: /Terms and Conditions/
     refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    assert_select "button[type=button][data-modal-id='agree-document-0']", text: "View terms and conditions"
     assert_select "button", text: "Agree and continue"
     assert_select "html[lang='en']"
 
@@ -67,8 +68,8 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: /Conditions générales/
     refute_includes CGI.unescapeHTML(response.body), "En continuant, vous acceptez"
-    refute_includes CGI.unescapeHTML(response.body), "les conditions générales"
     refute_includes CGI.unescapeHTML(response.body), "la politique de confidentialité"
+    assert_select "button[type=button][data-modal-id='agree-document-0']", text: "Voir les conditions générales"
     assert_select "button", text: "Accepter et continuer"
     refute_includes response.body, "We have updated our terms and conditions."
     refute_select "button", text: "Continue"
@@ -83,7 +84,7 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes CGI.unescapeHTML(response.body), "En continuant, vous acceptez"
     assert_includes CGI.unescapeHTML(response.body), "les conditions générales"
-    assert_includes CGI.unescapeHTML(response.body), "la politique de confidentialité"
+    refute_includes CGI.unescapeHTML(response.body), "la politique de confidentialité"
     assert_select "button[type=button][data-modal-id]", text: "les conditions générales"
     refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
 
@@ -94,7 +95,7 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes CGI.unescapeHTML(response.body), "J’accepte"
     assert_select "a.flat-pack-link", text: "les conditions générales"
-    assert_select "a.flat-pack-link", text: "la politique de confidentialité"
+    assert_select "a.flat-pack-link[href*='/privacy/'][target=_blank]", text: "Politique de confidentialité"
     assert_select "button", text: "Accepter"
     assert_select "button", text: "Continuer"
     refute_select "button", text: "Accept"
