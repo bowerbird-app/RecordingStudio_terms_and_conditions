@@ -198,6 +198,10 @@ Add [Recording Studio Internationalization](https://github.com/bowerbird-app/Rec
 
 Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English. The document kind name on those screens follows `kinds.terms` and `kinds.privacy`. Drafts, editing, release, per-document agreement history (who-agreed show), and the people page need Accessible `:admin` on the admin root. The Terms listing and the Admin hub Who agreed screen (`/admin/screens/recording_studio_terms_acceptances`) stay on `:view`: view users still see who agreed, with emails and dates. A role refusal is `You're not allowed to do this action` (`errors.not_allowed`).
 
+## Upgrading from 0.29.0
+
+Bump to **0.29.1**. No Terms schema change. The public Terms and Privacy page shows the document title once, as the layout heading, with the version date under it. Do not add a second title. The continue-notice modal still shows the document title. Routes, `accept!`, receipts, SoleLive, and the Agree screen stay as they are.
+
 ## Upgrading from 0.28.3
 
 Bump to **0.29.0**. No Terms schema change. Admin document screens are Current, Edit, Unreleased changes, and Agreement history, registered with Flatpack `register_page_nav`. The page heading comes from the layout (`content_for :title`). Do not render a second title with the same words. The kind name is omitted when it matches the title. Existing routes, including preview, full text, and release, stay in place. Hosts that override the default layout should render `page_nav_button_group` in the page nav and the layout heading once.

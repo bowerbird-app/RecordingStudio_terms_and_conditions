@@ -1,13 +1,17 @@
-<%= render FlatPack::PageTitle::Component.new(
-  title: terms&.title.presence || terms_copy("accept.heading_fallback"),
-  subtitle: terms_heading_date(terms),
-  variant: :h1
-) do |page_title| %>
-  <% if local_assigns[:preview_badge].present? %>
-    <% page_title.slot do %>
-      <%= preview_badge %>
+<% if local_assigns.fetch(:heading, true) %>
+  <%= render FlatPack::PageTitle::Component.new(
+    title: terms&.title.presence || terms_copy("accept.heading_fallback"),
+    subtitle: terms_heading_date(terms),
+    variant: :h1
+  ) do |page_title| %>
+    <% if local_assigns[:preview_badge].present? %>
+      <% page_title.slot do %>
+        <%= preview_badge %>
+      <% end %>
     <% end %>
   <% end %>
+<% elsif local_assigns[:preview_badge].present? %>
+  <%= preview_badge %>
 <% end %>
 
 <%= terms_content(terms&.body) %>

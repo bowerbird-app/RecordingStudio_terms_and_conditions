@@ -14,6 +14,10 @@ class PublishedTermsTest < ActionDispatch::IntegrationTest
     get "/terms/#{publishable.id}/#{slug}"
 
     assert_response :success
+    assert_select "h1", count: 1
+    assert_select "h1", text: "Studio Terms"
+    refute_select "h1", text: "Terms"
+    refute_select "h1", text: "Terms and Conditions"
     assert_includes response.body, "Studio Terms"
     assert_includes response.body, "Be kind"
     assert_includes response.body, "fp-content"

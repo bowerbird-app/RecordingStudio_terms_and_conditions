@@ -16,6 +16,10 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.29.0 to 0.29.1
+
+No Terms schema change. Pin `0.29.1`. The public Terms and Privacy page uses the layout heading for the document title (`content_for :title`) and the version date (`content_for :subtitle`). Do not render a second heading with the same words. A host layout that replaces the default must render that heading once. The continue-notice modal still shows the document title. Routes, `accept!`, receipts, SoleLive, the Agree screen, and the public URLs (`/terms/:uuid/:slug`, `/privacy/:uuid/:slug`) are unchanged.
+
 ## Upgrade from 0.28.3 to 0.29.0
 
 No Terms schema change. Pin `0.29.0`. Admin document screens are Current, Edit, Unreleased changes, and Agreement history. They register in Flatpack's page nav (`register_page_nav`) so the host layout can draw them with `page_nav_button_group`. The document title is the layout heading (`content_for :title`). Drop a second page title that repeats it. The kind name is not shown again when it matches the title. Routes are unchanged, including preview, full text, section and clause pages, and release. Acceptance receipts, `accept!`, SoleLive, the Agree screen, and public Terms URLs are unchanged. A host that overrides the default layout should render the page nav group and the layout heading once.

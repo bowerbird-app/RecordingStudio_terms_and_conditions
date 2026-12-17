@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.29.0", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.29.1", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -532,7 +532,11 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes admin_show, 'text: "Publish"'
     refute_includes admin_show, "Public page"
     assert_includes public_show, "publishable_preview_badge"
-    assert_includes public_show, "publishable_document_title"
+    assert_includes public_show, "@terms&.title.presence"
+    assert_includes public_show, "layout_heading"
+    assert_includes public_show, "heading: false"
+    refute_includes public_show, '|| "Terms"'
+    refute_includes public_show, "publishable_document_title"
     assert_includes application_helper, "def terms_publishable_quick_actions"
     assert_includes application_helper, "EnsureChild"
     assert_includes controller, "RecordingStudioPublishable::ApplicationHelper"
@@ -1071,9 +1075,12 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.29.1]"
+    assert_includes changelog, "Upgrade notes (0.29.0 → 0.29.1)"
+    assert_includes changelog, "compare/v0.29.1...HEAD"
+    assert_includes changelog, "compare/v0.29.0...v0.29.1"
     assert_includes changelog, "## [0.29.0]"
     assert_includes changelog, "Upgrade notes (0.28.3 → 0.29.0)"
-    assert_includes changelog, "compare/v0.29.0...HEAD"
     assert_includes changelog, "compare/v0.28.3...v0.29.0"
     assert_includes changelog, "register_page_nav"
     assert_includes changelog, "## [0.28.3]"
@@ -1133,6 +1140,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.29.0 to 0.29.1"
     assert_includes notes, "Upgrade from 0.28.3 to 0.29.0"
     assert_includes notes, "page_nav_button_group"
     assert_includes notes, "Upgrade from 0.28.2 to 0.28.3"
@@ -1150,6 +1158,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.29.0"
     assert_includes readme, "Upgrading from 0.28.3"
     assert_includes readme, "register_page_nav"
     assert_includes readme, "Upgrading from 0.28.2"

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-17
+
+### Fixed
+- The public Terms and Privacy page shows the document title once. That title is the layout heading. The page no longer draws a second heading, and it no longer substitutes a fixed "Terms" title.
+
+### Upgrade notes (0.29.0 → 0.29.1)
+- No Terms migration. Pin `0.29.1`.
+- The public page sets `content_for(:title)` to the document title and `content_for(:subtitle)` to the version date. Render that heading once in the layout.
+- The continue-notice modal still shows the document title inside the modal.
+- Routes, `accept!`, receipts, SoleLive, the Agree screen, and the public URLs are unchanged.
+
 ## [0.29.0] - 2026-12-17
 
 ### Added
@@ -937,7 +948,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.29.1...HEAD
+[0.29.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.29.0...v0.29.1
 [0.29.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.3...v0.29.0
 [0.28.3]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.1...v0.28.2
