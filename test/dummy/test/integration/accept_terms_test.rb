@@ -37,8 +37,8 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Terms and Conditions"
     assert_includes response.body, "Studio Terms"
     assert_includes response.body, "Be kind"
-    assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
-    assert_includes response.body, "Terms &amp; Conditions"
+    refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    refute_includes response.body, "Terms &amp; Conditions"
     published_on = @recording.current_publishable.publish_at.in_time_zone.strftime("%e %b %Y").squish
     assert_select "a.flat-pack-link[data-modal-id]", count: 0
     assert_select "button[type=button][data-modal-id='agree-document-0']", text: "Studio Terms", count: 1
@@ -48,7 +48,9 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     assert_select "#agree-document-0 h2", count: 0
     assert_select "#agree-document-0", text: /Be kind/
     assert_select "#agree-document-0", text: /#{Regexp.escape(published_on)}/
-    assert_select "div.mt-3.mb-3"
+    refute_includes response.body.split('id="agree-document-0"', 2).first, published_on
+    refute_includes response.body, "We have updated our terms and conditions."
+    assert_select "div.mt-3.mb-3", count: 0
     assert_select "div.mt-3.mb-6", count: 0
     refute_includes response.body, "I agree to these terms"
     assert_select "input[type=checkbox][name=agreed]", count: 0
@@ -86,16 +88,18 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert RecordingStudioTermsAndConditions.reaccepting?(@user)
     refute RecordingStudioTermsAndConditions.accepted?(@user)
-    assert_includes response.body, "We have updated our terms and conditions."
+    assert_select "h1", text: "We have updated our terms and conditions."
+    refute_select "h1", text: "Terms and Conditions"
     refute_includes CGI.unescapeHTML(response.body), "We've updated our Terms and Conditions"
     refute_includes response.body, "Terms updated"
     published_on = revised.current_publishable.publish_at.in_time_zone.strftime("%e %b %Y").squish
     assert_includes response.body, published_on
+    refute_includes response.body.split('id="agree-document-0"', 2).first, published_on
     refute_includes CGI.unescapeHTML(response.body), "You already agreed. This version is from #{published_on}."
     refute_includes response.body, "What changed"
     assert_select "button[type=submit]", text: "Agree and continue"
     assert_select 'button[type=submit][data-fp-style="primary"]', text: "Agree and continue"
-    assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     assert_select "input[type=checkbox][name=agreed]", count: 0
     refute_includes response.body, "Agree again"
     refute_includes CGI.unescapeHTML(response.body), "The live version for this workspace."
@@ -224,7 +228,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     get recording_studio_terms_and_conditions.acceptance_path
     assert_response :success
     assert_select "button[type=submit]", text: "Agree and continue"
-    assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     assert_select "button[type=button][data-modal-id='agree-document-0']", text: "Studio Terms"
     assert_select "[data-controller='flat-pack--collapse']", count: 0
 
@@ -289,7 +293,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     refute_includes response.body, "Nothing to agree to yet"
-    assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     assert_select "button[type=submit]", text: "Agree and continue"
   end
 

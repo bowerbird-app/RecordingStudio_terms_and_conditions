@@ -11,14 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The public Terms and Privacy page shows the document title once. That title is the layout heading. The page no longer draws a second heading, and it no longer substitutes a fixed "Terms" title.
-- The Agree screen opens each pending document from a button into a modal. The modal shows that document's title, version date, and full wording. The action is **Agree and continue**, aligned to the right, on a narrow column.
+- The Agree screen opens each pending document from a button into a modal. The modal shows that document's title, version date, and full wording. The page heading has no version date. The action is **Agree and continue**, aligned to the right, on a narrow column. The screen does not show the “By continuing, you agree…” line. `recording_studio_terms_continue_notice` stays for host forms such as signup and create-password.
+- A first visit names the pending kinds (`accept.first`). An earlier accepted version uses the updated sentence (`accept.updated`), including when a new document is pending beside that update. A brand-new pending kind, with no earlier version of that kind, keeps the first-time title.
 
 ### Upgrade notes (0.29.0 → 0.30.0)
 - No Terms migration. Pin `0.30.0`.
 - The public page sets `content_for(:title)` to the document title and `content_for(:subtitle)` to the version date. Render that heading once in the layout.
 - The continue-notice modal and the Agree document modal still show the document title inside the modal body. Do not add a second title in the modal header.
 - `recording_studio.terms_and_conditions.accept.continue` is now "Agree and continue". Update a host translation of the old "Continue" label.
-- Routes, `accept!`, receipts, SoleLive, and the public URLs are unchanged. Agree is still the continue notice plus one action, with no checkbox.
+- Routes, `accept!`, receipts, SoleLive, and the public URLs are unchanged. Agree is the document buttons and **Agree and continue**, with no checkbox and no continue-notice line. A host form can still render `recording_studio_terms_continue_notice`. Agree POST still writes `{ "source" => "continue_notice" }`.
 
 ## [0.29.0] - 2026-12-17
 

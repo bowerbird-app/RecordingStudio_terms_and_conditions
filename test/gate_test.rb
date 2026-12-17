@@ -285,7 +285,7 @@ class GateTest < Minitest::Test
       File.expand_path("../app/controllers/recording_studio_terms_and_conditions/acceptances_controller.rb", __dir__)
     )
     refute_includes acceptance, "Gate.root_for_acceptance"
-    assert_includes acceptance, "accepted_any?"
+    assert_includes acceptance, "reaccepting?"
     signup = File.read(File.expand_path("../lib/recording_studio_terms_and_conditions/signup_registration.rb", __dir__))
     refute_includes signup, "Gate.root_for_acceptance"
     assert_includes signup, "pending_published_list"

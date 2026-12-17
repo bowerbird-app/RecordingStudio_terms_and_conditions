@@ -41,7 +41,7 @@ class OmniauthGateTest < ActionDispatch::IntegrationTest
     follow_redirects_until_html!
 
     assert_equal recording_studio_terms_and_conditions.acceptance_path, path_without_query
-    assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     user = User.find_by!(email: email)
     refute RecordingStudioTermsAndConditions.pending_published_list(user).empty?
   end

@@ -10,7 +10,6 @@
   <% else %>
     <%= render FlatPack::PageTitle::Component.new(
       title: terms_accept_page_title(@terms, reaccepting: @reaccepting, pending: agree_documents),
-      subtitle: terms_heading_date(agree_documents.first),
       variant: :h1
     ) %>
 
@@ -41,11 +40,6 @@
       <% if @return_to.present? %>
         <%= hidden_field_tag :return_to, @return_to %>
       <% end %>
-      <%= recording_studio_terms_continue_notice(
-        actor: current_user,
-        pending: agree_documents,
-        link: false
-      ) %>
       <div class="flex justify-end">
         <%= recording_studio_terms_agree_button(
           require_scroll_to_end: false,

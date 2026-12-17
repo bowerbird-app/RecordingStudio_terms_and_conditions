@@ -36,7 +36,7 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: /Terms and Conditions/
-    assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     assert_select "button", text: "Agree and continue"
     assert_select "html[lang='en']"
 
@@ -66,9 +66,9 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: /Conditions générales/
-    assert_includes CGI.unescapeHTML(response.body), "En continuant, vous acceptez"
-    assert_includes CGI.unescapeHTML(response.body), "les conditions générales"
-    assert_includes CGI.unescapeHTML(response.body), "la politique de confidentialité"
+    refute_includes CGI.unescapeHTML(response.body), "En continuant, vous acceptez"
+    refute_includes CGI.unescapeHTML(response.body), "les conditions générales"
+    refute_includes CGI.unescapeHTML(response.body), "la politique de confidentialité"
     assert_select "button", text: "Accepter et continuer"
     refute_includes response.body, "We have updated our terms and conditions."
     refute_select "button", text: "Continue"
