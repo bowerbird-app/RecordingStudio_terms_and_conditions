@@ -47,6 +47,9 @@ class PublishableQuickActionsTest < ActionDispatch::IntegrationTest
 
     get "/recordings/#{recording.id}/publishable/preview"
     assert_response :success
+    assert_select "h1", count: 1
+    assert_select "h1", text: "Booth rules"
+    assert_select "span", text: "Preview", count: 1
     assert_includes response.body, "Booth rules"
     assert_includes response.body, "Preview"
 
@@ -116,6 +119,9 @@ class PublishableQuickActionsTest < ActionDispatch::IntegrationTest
     sign_in @admin
     get recording_studio_publishable.preview_recording_publishable_path(recording_id: recording.id)
     assert_response :success
+    assert_select "h1", count: 1
+    assert_select "h1", text: "Quiet copy"
+    assert_select "span", text: "Preview", count: 1
     assert_includes response.body, "Quiet copy"
     assert_includes response.body, "Whisper in the booth."
     assert_includes response.body, "Preview"

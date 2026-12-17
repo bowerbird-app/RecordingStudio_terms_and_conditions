@@ -1,6 +1,13 @@
-<% content_for :title, (respond_to?(:publishable_document_title) && publishable_document_title).presence || (@terms&.title.presence || "Terms") %>
+<% document_title = @terms&.title.presence %>
+<% if document_title %>
+  <% content_for :title, document_title %>
+  <% version_date = terms_heading_date(@terms) %>
+  <% content_for :subtitle, version_date if version_date.present? %>
+  <% content_for :layout_heading, "1" %>
+<% end %>
 
 <% preview_badge = respond_to?(:publishable_preview_badge) ? publishable_preview_badge : nil %>
 <%= render "recording_studio_terms_and_conditions/published_terms/document",
            terms: @terms,
-           preview_badge: preview_badge %>
+           preview_badge: preview_badge,
+           heading: false %>

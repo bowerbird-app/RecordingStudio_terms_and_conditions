@@ -26,7 +26,7 @@ module RecordingStudioTermsAndConditions
       @pending_terms = RecordingStudioTermsAndConditions.pending_published_list(current_actor)
       @terms = @pending_terms.first || RecordingStudioTermsAndConditions.current_published_for
       @already_accepted = @pending_terms.empty? && @terms.present?
-      @reaccepting = RecordingStudioTermsAndConditions.accepted_any?(current_actor)
+      @reaccepting = RecordingStudioTermsAndConditions.reaccepting?(current_actor)
     end
 
     def reject_agreement(message)

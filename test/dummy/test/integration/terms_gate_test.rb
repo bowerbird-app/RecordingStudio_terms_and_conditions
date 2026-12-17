@@ -61,7 +61,7 @@ class TermsGateTest < ActionDispatch::IntegrationTest
       follow_redirect!
       assert_response :success
       assert_includes response.body, "Host Terms"
-      assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+      refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     end
   end
 
@@ -134,7 +134,7 @@ class TermsGateTest < ActionDispatch::IntegrationTest
     follow_redirect!
     refute_includes CGI.unescapeHTML(response.body), "One more thing — agree to the terms."
     refute_includes response.body, "One more thing"
-    assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     refute_includes response.body, "I agree to these terms"
   end
 
@@ -189,7 +189,8 @@ class TermsGateTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to recording_studio_terms_and_conditions.acceptance_path
     follow_redirect!
-    assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
+    assert_includes CGI.unescapeHTML(response.body), "Agree and continue"
+    refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     refute_includes response.body, "I agree to these terms"
   end
 

@@ -20,7 +20,7 @@ en:
           terms: "We have updated our terms and conditions."
           privacy: "We have updated our privacy policy."
           both: "We have updated our terms and conditions and privacy policy."
-        continue: "Continue"
+        continue: "Agree and continue"
         empty_title: "Nothing to agree to yet"
         empty_description: "Someone still needs to publish terms."
         heading_fallback: "Terms and Conditions"
