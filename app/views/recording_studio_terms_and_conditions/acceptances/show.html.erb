@@ -1,26 +1,39 @@
 <% agree_documents = Array(@pending_terms).compact.presence || Array(@terms).compact %>
 <% terms_skip_page_nav %>
 
-<% if agree_documents.blank? %>
-  <%= render FlatPack::EmptyState::Component.new(
-    title: terms_copy("accept.empty_title"),
-    description: terms_copy("accept.empty_description")
-  ) %>
-<% else %>
-  <div class="space-y-4">
+<div class="mx-auto w-full max-w-xl space-y-4">
+  <% if agree_documents.blank? %>
+    <%= render FlatPack::EmptyState::Component.new(
+      title: terms_copy("accept.empty_title"),
+      description: terms_copy("accept.empty_description")
+    ) %>
+  <% else %>
     <%= render FlatPack::PageTitle::Component.new(
       title: terms_accept_page_title(@terms, reaccepting: @reaccepting, pending: agree_documents),
       subtitle: terms_heading_date(agree_documents.first),
       variant: :h1
     ) %>
 
+    <div class="flex flex-col items-start gap-3">
+      <% agree_documents.each_with_index do |document, index| %>
+        <% modal_id = "agree-document-#{index}" %>
+        <%= render FlatPack::Button::Component.new(
+          text: terms_agree_heading(document),
+          style: :secondary,
+          type: "button",
+          data: { modal_id: modal_id }
+        ) %>
+      <% end %>
+    </div>
+
     <% agree_documents.each_with_index do |document, index| %>
-      <%= render FlatPack::Collapse::Component.new(
-        id: agree_documents.size == 1 ? "agree-terms-body" : "agree-terms-body-#{index}",
-        title: terms_agree_heading(document),
-        open: false
-      ) do %>
-        <%= terms_content(document.body) %>
+      <% modal_id = "agree-document-#{index}" %>
+      <%= render FlatPack::Modal::Component.new(id: modal_id, size: :lg) do |modal| %>
+        <% modal.body do %>
+          <%= render "recording_studio_terms_and_conditions/published_terms/document",
+                     terms: document,
+                     preview_badge: nil %>
+        <% end %>
       <% end %>
     <% end %>
 
@@ -33,10 +46,12 @@
         pending: agree_documents,
         link: false
       ) %>
-      <%= recording_studio_terms_agree_button(
-        require_scroll_to_end: false,
-        text: terms_copy("accept.continue")
-      ) %>
+      <div class="flex justify-end">
+        <%= recording_studio_terms_agree_button(
+          require_scroll_to_end: false,
+          text: terms_copy("accept.continue")
+        ) %>
+      </div>
     <% end %>
-  </div>
-<% end %>
+  <% end %>
+</div>

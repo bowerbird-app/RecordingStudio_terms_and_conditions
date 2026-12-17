@@ -16,9 +16,9 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
-## Upgrade from 0.29.0 to 0.29.1
+## Upgrade from 0.29.0 to 0.30.0
 
-No Terms schema change. Pin `0.29.1`. The public Terms and Privacy page uses the layout heading for the document title (`content_for :title`) and the version date (`content_for :subtitle`). Do not render a second heading with the same words. A host layout that replaces the default must render that heading once. The continue-notice modal still shows the document title. Routes, `accept!`, receipts, SoleLive, the Agree screen, and the public URLs (`/terms/:uuid/:slug`, `/privacy/:uuid/:slug`) are unchanged.
+No Terms schema change. Pin `0.30.0`. The public Terms and Privacy page uses the layout heading for the document title (`content_for :title`) and the version date (`content_for :subtitle`). Do not render a second heading with the same words. A host layout that replaces the default must render that heading once. The continue-notice modal and the Agree document modal show the document title in the modal body. Do not add the same title again in the modal header. Agree opens each pending document from a button. The action label is `accept.continue` ("Agree and continue"). Update a host translation of the old "Continue" label. The Agree column is narrow. Routes, `accept!`, receipts, SoleLive, and the public URLs (`/terms/:uuid/:slug`, `/privacy/:uuid/:slug`) are unchanged. Agree is still the continue notice plus one action, with no checkbox.
 
 ## Upgrade from 0.28.3 to 0.29.0
 

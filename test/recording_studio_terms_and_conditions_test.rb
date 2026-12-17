@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.29.1", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.30.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -373,13 +373,17 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes agree, "terms_heading_date"
     refute_includes agree, "FlatPack::SectionTitle::Component"
     refute_includes agree, "terms_version_date"
-    assert_includes agree, "terms_content"
+    assert_includes agree, "published_terms/document"
     assert_includes agree, "terms_skip_page_nav"
     refute_includes agree, "terms_page_nav"
-    assert_includes agree, "FlatPack::Collapse::Component"
-    assert_includes agree, "open: false"
+    assert_includes agree, "FlatPack::Button::Component"
+    assert_includes agree, "FlatPack::Modal::Component"
+    assert_includes agree, "max-w-xl"
+    assert_includes agree, "justify-end"
+    refute_includes agree, "FlatPack::Collapse::Component"
     assert_includes agree, "terms_accept_page_title(@terms, reaccepting: @reaccepting, pending: agree_documents)"
-    assert_includes agree, "title: terms_agree_heading(document)"
+    assert_includes agree, "text: terms_agree_heading(document)"
+    refute_includes agree, "title: terms_agree_heading"
     refute_includes agree, 'title: "Terms"'
     refute_includes agree, "-mt-5 mb-6"
     helper = engine_source("app/helpers/recording_studio_terms_and_conditions/agree_helper.rb")
@@ -1075,10 +1079,11 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
-    assert_includes changelog, "## [0.29.1]"
-    assert_includes changelog, "Upgrade notes (0.29.0 → 0.29.1)"
-    assert_includes changelog, "compare/v0.29.1...HEAD"
-    assert_includes changelog, "compare/v0.29.0...v0.29.1"
+    assert_includes changelog, "## [0.30.0]"
+    assert_includes changelog, "Upgrade notes (0.29.0 → 0.30.0)"
+    assert_includes changelog, "compare/v0.30.0...HEAD"
+    assert_includes changelog, "compare/v0.29.0...v0.30.0"
+    assert_includes changelog, "Agree and continue"
     assert_includes changelog, "## [0.29.0]"
     assert_includes changelog, "Upgrade notes (0.28.3 → 0.29.0)"
     assert_includes changelog, "compare/v0.28.3...v0.29.0"
@@ -1140,7 +1145,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
-    assert_includes notes, "Upgrade from 0.29.0 to 0.29.1"
+    assert_includes notes, "Upgrade from 0.29.0 to 0.30.0"
     assert_includes notes, "Upgrade from 0.28.3 to 0.29.0"
     assert_includes notes, "page_nav_button_group"
     assert_includes notes, "Upgrade from 0.28.2 to 0.28.3"
