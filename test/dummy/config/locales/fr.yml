@@ -17,6 +17,7 @@ fr:
         updated:
           terms: "Nous avons mis à jour nos conditions générales."
         continue: "Accepter et continuer"
+        view_terms: "Voir les conditions générales"
         empty_title: "Rien à accepter pour le moment"
         empty_description: "Il reste à publier des conditions pour cet espace."
         heading_fallback: "Conditions générales"

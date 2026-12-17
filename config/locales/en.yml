@@ -17,6 +17,7 @@ en:
         updated:
           terms: "We have updated our terms and conditions."
         continue: "Agree and continue"
+        view_terms: "View terms and conditions"
         empty_title: "Nothing to agree to yet"
         empty_description: "Someone still needs to publish terms."
         heading_fallback: "Terms and Conditions"

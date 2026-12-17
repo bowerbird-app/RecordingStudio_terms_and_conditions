@@ -370,7 +370,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes agree, "mb-6"
     assert_includes agree, "agree_documents.each_with_index"
     refute_includes agree, "link: false"
-    assert_includes agree, "terms_agree_heading"
+    assert_includes agree, 'terms_copy("accept.view_terms")'
     assert_includes agree, "terms_accept_page_title"
     refute_includes agree, "terms_heading_date"
     refute_includes agree, "FlatPack::SectionTitle::Component"
@@ -385,7 +385,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes agree, "justify-end"
     refute_includes agree, "FlatPack::Collapse::Component"
     assert_includes agree, "terms_accept_page_title(@terms, reaccepting: @reaccepting)"
-    assert_includes agree, "text: terms_agree_heading(document)"
+    assert_includes agree, 'text: terms_copy("accept.view_terms")'
+    refute_includes agree, "terms_agree_heading(document)"
     refute_includes agree, "title: terms_agree_heading"
     refute_includes agree, 'title: "Terms"'
     refute_includes agree, "-mt-5 mb-6"

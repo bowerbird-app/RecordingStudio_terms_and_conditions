@@ -41,7 +41,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Terms &amp; Conditions"
     published_on = @recording.current_publishable.publish_at.in_time_zone.strftime("%e %b %Y").squish
     assert_select "a.flat-pack-link[data-modal-id]", count: 0
-    assert_select "button[type=button][data-modal-id='agree-document-0']", text: "Studio Terms", count: 1
+    assert_select "button[type=button][data-modal-id='agree-document-0']", text: "View terms and conditions", count: 1
     assert_select "[data-controller='flat-pack--modal']", count: 1
     assert_select "div.max-w-xl.pt-8", count: 1
     assert_select "#agree-document-0 h1", text: "Studio Terms", count: 1
@@ -229,7 +229,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "button[type=submit]", text: "Agree and continue"
     refute_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
-    assert_select "button[type=button][data-modal-id='agree-document-0']", text: "Studio Terms"
+    assert_select "button[type=button][data-modal-id='agree-document-0']", text: "View terms and conditions"
     assert_select "[data-controller='flat-pack--collapse']", count: 0
 
     assert_no_difference -> { RecordingStudioTermsAndConditions::Acceptance.count } do

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Signup and the Agree screen write a receipt for Terms and Conditions only. `accept!` still accepts a live Privacy Policy when a host calls it, still raises `NotLive` for a draft, and stays idempotent. There is still no API accept action.
 - Default `recording_studio_terms_continue_notice` and `recording_studio_terms_agree` no longer name the Privacy Policy. Render `recording_studio_terms_privacy_link` to link the published `/privacy/:uuid/:slug` page. That link does not write a receipt. Passing a privacy document in `pending:` still names it in the agreement sentence. The host then calls `accept!` for that document.
 - Agree titles are `accept.first.terms` and `accept.updated.terms`. `terms_accept_page_title` no longer takes `pending:`. The keys `accept.first.privacy`, `accept.first.both`, `accept.updated.privacy`, and `accept.updated.both` are removed.
+- The Agree document button is `accept.view_terms` ("View terms and conditions"). The modal still shows the document title, the version date, and the full wording.
 
 ### Upgrade notes (0.30.0 → 0.31.0)
 - No Terms migration. Pin `0.31.0`.
@@ -25,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RecordingStudio_onboarding` defers onboarding through `requires_acceptance?`, so it now waits only on Terms and Conditions.
 - `featured_in` prepends its gate root helper and ships a Privacy Policy. After this pin, a privacy publish does not block signed-in pages. Public `/privacy/:uuid/:slug` stays reachable.
 - `RecordingStudio_pages` uses the standard Terms initializer. The same gate change applies when it pins `0.31.0`.
-- Delete host translations of the removed Agree title keys.
+- Delete host translations of the removed Agree title keys. Add `accept.view_terms` for the document button.
 
 ## [0.30.0] - 2026-12-17
 

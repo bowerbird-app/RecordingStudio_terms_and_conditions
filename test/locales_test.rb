@@ -31,6 +31,7 @@ class LocalesTest < Minitest::Test
       assert_equal "Terms and Conditions", Copy.t("accept.first.terms")
       assert_equal "We have updated our terms and conditions.", Copy.t("accept.updated.terms")
       assert_equal "Agree and continue", Copy.t("accept.continue")
+      assert_equal "View terms and conditions", Copy.t("accept.view_terms")
       assert_equal "Nothing to agree to yet", Copy.t("accept.empty_title")
       assert_equal "I agree to these terms", Copy.t("agree.label")
       assert_equal "I agree to these terms and privacy policy", Copy.t("agree.label_with_privacy")
