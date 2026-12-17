@@ -1,34 +1,38 @@
-<% terms_page_nav(title: "Review", back_url: admin_term_path(@terms_recording), back_label: @terms.title) %>
+<% terms_document_page(@terms_recording, @terms, current: :changes) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: "Review changes",
-    subtitle: @unreleased ? "These changes are not live yet." : "The live copy matches this outline.",
-    variant: :h1
-  ) %>
-
+  <% hold = terms_release_hold(@terms_recording) %>
   <% if @changes.empty? %>
-    <%= render FlatPack::EmptyState::Component.new(title: "No unreleased changes", description: "Edit a section or a clause, then come back here.") %>
+    <%= render FlatPack::EmptyState::Component.new(title: "No unreleased changes", description: hold) %>
   <% else %>
-    <% @changes.each do |change| %>
-      <article class="flex w-full flex-col gap-2">
-        <h2 class="text-lg font-semibold">
-          <%= change.kind == "section" ? "Section" : "Clause" %>
-          <%= change.number || change.previous_number %>
-          <%= change.status %>
-        </h2>
-        <% if change.kind == "section" %>
-          <p>Before: <%= review_words(change.previous_heading) %></p>
-          <p>After: <%= review_words(change.heading) %></p>
-        <% else %>
-          <p>Before: <%= review_words(change.previous_body) %></p>
-          <p>After: <%= review_words(change.body) %></p>
+    <%= render FlatPack::List::Component.new(divider: true, class: "w-full") do %>
+      <% @changes.each do |change| %>
+        <%= render FlatPack::List::Item.new(title: terms_change_heading(change), hover: false) do %>
+          <% if change.kind == "section" %>
+            <p>Before: <%= review_words(change.previous_heading) %></p>
+            <p>After: <%= review_words(change.heading) %></p>
+          <% else %>
+            <p>Before: <%= review_words(change.previous_body) %></p>
+            <p>After: <%= review_words(change.body) %></p>
+          <% end %>
         <% end %>
-      </article>
+      <% end %>
+    <% end %>
+
+    <% if hold %>
+      <%= render FlatPack::Alert::Component.new(description: hold, style: :warning) %>
+    <% else %>
+      <%= form_with url: release_admin_term_path(@terms_recording), method: :post, scope: :terms, class: "flex w-full flex-col gap-6" do %>
+        <%= render FlatPack::TextInput::Component.new(
+          name: "terms[title]",
+          value: @terms.title,
+          label: "Title",
+          required: true
+        ) %>
+        <div class="inline-block">
+          <%= render FlatPack::Button::Component.new(text: "Release", style: :primary, type: "submit") %>
+        </div>
+      <% end %>
     <% end %>
   <% end %>
-
-  <div class="inline-block">
-    <%= render FlatPack::Button::Component.new(text: "Release", style: :primary, href: preview_admin_term_path(@terms_recording)) %>
-  </div>
 </div>

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-17
+
+### Added
+- Admin Terms documents register Current, Edit, Unreleased changes, and Agreement history with Flatpack `register_page_nav`. Unreleased changes shows a badge while a release is waiting, and Release sits on that page. A short explanation replaces Release when nothing changed or a section has no clauses.
+- Current shows a Live or Draft badge, the version date, a link to the live public page, and the live wording. A draft says it is not published yet. Publishable quick actions stay when the document has no outline.
+- Agreement history shows how many people agreed to the current version, and who agreed to each released version.
+
+### Changed
+- The document title is the layout heading. Admin screens no longer render a second title with the same words. The kind name is omitted when it matches the title.
+
+### Upgrade notes (0.28.3 → 0.29.0)
+- No Terms migration. Pin `0.29.0`.
+- Routes, `accept!`, receipts, SoleLive, the Agree screen, and public Terms URLs are unchanged.
+- Hosts that override the default layout should render `page_nav_button_group` in the page nav and `content_for(:title)` once. Do not add a second heading that repeats the document title.
+
 ## [0.28.3] - 2026-12-01
 
 ### Changed
@@ -922,7 +937,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.3...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.3...v0.29.0
 [0.28.3]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.0...v0.28.1

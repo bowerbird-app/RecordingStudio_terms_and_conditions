@@ -107,16 +107,23 @@ class AdminTermsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Terms drafted. Publish when they are ready."
     refute_select "header.fp-top-nav"
     assert_includes response.body, "House rules"
-    assert_includes response.body, "Current version"
-    assert_includes response.body, "Nothing is live."
-    assert_includes response.body, "Unreleased changes"
+    assert_select "h1", text: "House rules", count: 1
+    assert_includes response.body, "Draft"
+    assert_includes response.body, "Not published yet"
+    assert_select "nav[aria-label='Page navigation'] a[aria-current=page]", text: "Current"
     assert_select "a", text: "Edit"
+    assert_select "a", text: /Unreleased changes/
     refute_includes response.body, "Edit sections"
-    assert_includes response.body, "Review changes"
-    assert_includes response.body, "Release"
     refute_includes response.body, "Publish now"
     refute_select "a", text: "Publish"
     assert_select "a", text: "Agreement history"
+
+    get recording_studio_terms_and_conditions.changes_admin_term_path(recording)
+    assert_response :success
+    assert_select "form[action=?] button[type=submit]",
+                  recording_studio_terms_and_conditions.release_admin_term_path(recording),
+                  text: "Release"
+    assert_includes response.body, "badge-warning-background-color"
     refute_includes response.body, "Who agreed"
     refute_includes response.body, "ticks the box"
 

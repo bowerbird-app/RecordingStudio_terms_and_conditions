@@ -1,18 +1,20 @@
 <% section_recording = @clause.recording.parent_recording %>
-<% terms_page_nav(title: @clause.number, back_url: admin_term_section_path(@terms_recording, section_recording), back_label: "Section") %>
+<% terms_page_nav(
+  title: @clause.number,
+  subtitle: "Clause",
+  back_url: admin_term_section_path(@terms_recording, section_recording),
+  back_label: "Section",
+  layout_heading: true
+) %>
+<% terms_document_nav(@terms_recording, current: :edit) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(title: @clause.number, subtitle: "Clause", variant: :h1) do |page_title| %>
-    <% page_title.slot do %>
-      <% if @unreleased %>
-        <%= render FlatPack::Badge::Component.new(text: "Unreleased changes", style: :warning, size: :sm) %>
-      <% end %>
-    <% end %>
-  <% end %>
-
   <%= terms_content(@clause.body) %>
 
   <div class="flex flex-wrap items-center gap-3">
+    <% if @unreleased %>
+      <%= render FlatPack::Badge::Component.new(text: "Unreleased changes", style: :warning, size: :sm) %>
+    <% end %>
     <div class="inline-block">
       <%= render FlatPack::Button::Component.new(
         text: "Edit",

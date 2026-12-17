@@ -4,6 +4,7 @@ module RecordingStudioTermsAndConditions
   module ApplicationHelper
     include AgreeHelper
     include ContinueNoticeHelper
+    include DocumentNavHelper
     include OutlineHelper
     include TablePaginationHelper
     include TermsDateHelper
@@ -16,10 +17,9 @@ module RecordingStudioTermsAndConditions
       placeholder: TERMS_BODY_PLACEHOLDER
     }.freeze
 
-    def terms_page_nav(title:, back_url: nil, back_label: "Back")
-      content_for(:title, title) if title.present?
-      content_for(:page_nav_back_url, back_url) if back_url.present?
-      content_for(:page_nav_back_label, back_label) if back_label.present?
+    def terms_page_nav(title:, back_url: nil, back_label: "Back", subtitle: nil, layout_heading: false)
+      assign_terms_page_heading(title, subtitle, layout_heading)
+      assign_terms_page_back(back_url, back_label)
 
       return unless respond_to?(:flat_pack_page_nav)
 
@@ -31,6 +31,17 @@ module RecordingStudioTermsAndConditions
 
     def terms_skip_page_nav
       content_for(:skip_page_nav, "1")
+    end
+
+    def assign_terms_page_heading(title, subtitle, layout_heading)
+      content_for(:title, title) if title.present?
+      content_for(:subtitle, subtitle) if subtitle.present?
+      content_for(:layout_heading, "1") if layout_heading
+    end
+
+    def assign_terms_page_back(back_url, back_label)
+      content_for(:page_nav_back_url, back_url) if back_url.present?
+      content_for(:page_nav_back_label, back_label) if back_label.present?
     end
 
     def terms_publishable_edit_path(recording)

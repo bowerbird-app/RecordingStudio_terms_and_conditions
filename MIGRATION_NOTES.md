@@ -16,6 +16,10 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.28.3 to 0.29.0
+
+No Terms schema change. Pin `0.29.0`. Admin document screens are Current, Edit, Unreleased changes, and Agreement history. They register in Flatpack's page nav (`register_page_nav`) so the host layout can draw them with `page_nav_button_group`. The document title is the layout heading (`content_for :title`). Drop a second page title that repeats it. The kind name is not shown again when it matches the title. Routes are unchanged, including preview, full text, section and clause pages, and release. Acceptance receipts, `accept!`, SoleLive, the Agree screen, and public Terms URLs are unchanged. A host that overrides the default layout should render the page nav group and the layout heading once.
+
 ## Upgrade from 0.28.2 to 0.28.3
 
 No Terms schema change. Pin `0.28.3`. Install Recording Studio Admin `>= 2.25.0` and Flatpack `>= 0.2.4`. The Terms section sets `access_avatars false`, so only that hub hides Accessible avatars and **+ Access**. Count widgets declare `view_variant: :card`. A copied `recording_studio_admin/sections/show` still shows avatars until it checks `@section.access_avatars`. Delete a host copy of the avatar or widget prepends. Delete `root_section:` from `recording_studio_admin_for`. The Terms hub is `/admin/sections/terms`.

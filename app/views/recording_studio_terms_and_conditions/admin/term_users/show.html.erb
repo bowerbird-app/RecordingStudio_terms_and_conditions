@@ -1,16 +1,13 @@
 <% terms_page_nav(
   title: terms_version_label(@version),
+  subtitle: @version.title.presence || @terms.title,
   back_url: admin_term_users_path(@terms_recording),
-  back_label: "Agreement history"
+  back_label: "Agreement history",
+  layout_heading: true
 ) %>
+<% terms_document_nav(@terms_recording, current: :history) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: terms_version_label(@version),
-    subtitle: @version.title.presence || @terms.title,
-    variant: :h1
-  ) %>
-
   <% if @acceptances.blank? %>
     <%= render FlatPack::EmptyState::Component.new(title: "Nobody has agreed to this version yet.") %>
   <% else %>

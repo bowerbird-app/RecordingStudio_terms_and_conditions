@@ -82,9 +82,12 @@ class PublishableQuickActionsTest < ActionDispatch::IntegrationTest
 
     get recording_studio_terms_and_conditions.admin_term_path(recording)
     assert_response :success
-    assert_includes response.body, "Nothing is live."
-    assert_includes response.body, "Release"
+    assert_includes response.body, "Not published yet"
     refute_includes response.body, "Publish now"
+
+    get recording_studio_terms_and_conditions.changes_admin_term_path(recording)
+    assert_response :success
+    assert_includes response.body, "Release"
 
     patch "/recordings/#{recording.id}/publishable/publish",
           params: { inline: 1, button_size: "md" },
