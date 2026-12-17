@@ -114,7 +114,7 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     assert privacy_v1.currently_published?
   end
 
-  test "gate pending covers zero to two live kinds and multi-accept writes two rows" do
+  test "gate pending is the live terms document and agree writes one receipt" do
     terms = record_terms(@root, title: "Studio Terms", body: "Be kind.")
     publish_terms!(terms, slug: "both-terms-#{SecureRandom.hex(4)}")
     privacy = record_terms(
@@ -126,37 +126,51 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     publish_terms!(privacy, slug: "both-privacy-#{SecureRandom.hex(4)}")
 
     pending = RecordingStudioTermsAndConditions.pending_published_list(@user)
-    assert_equal 2, pending.size
-    assert_equal %w[terms_and_condition privacy_policy], pending.map(&:kind)
+    assert_equal 1, pending.size
+    assert_equal %w[terms_and_condition], pending.map(&:kind)
+    assert RecordingStudioTermsAndConditions.requires_acceptance?(@user)
+    refute RecordingStudioTermsAndConditions.accepted?(@user, kind: "privacy_policy")
 
     sign_in @user
     switch_to_workspace(@workspace)
 
+    get "/"
+    assert_redirected_to recording_studio_terms_and_conditions.acceptance_path
+
     get recording_studio_terms_and_conditions.acceptance_path
     assert_response :success
-    assert_select "h1", text: "Terms and Conditions and Privacy Policy"
+    assert_select "h1", text: "Terms and Conditions"
     assert_includes response.body, "Studio Terms"
-    assert_includes response.body, "Studio Privacy"
-    assert_match(/Terms and Conditions and Privacy Policy/, CGI.unescapeHTML(response.body))
-    assert_select "button[type=button][data-modal-id]", count: 2
-    assert_select "[data-controller='flat-pack--modal']", count: 2
+    refute_includes response.body, "Studio Privacy"
+    refute_includes CGI.unescapeHTML(response.body), "Privacy Policy"
+    refute_match(/privacy policy/i, CGI.unescapeHTML(response.body))
+    assert_select "button[type=button][data-modal-id]", count: 1
+    assert_select "[data-controller='flat-pack--modal']", count: 1
     assert_select "#agree-document-0 h1", text: "Studio Terms", count: 1
-    assert_select "#agree-document-1 h1", text: "Studio Privacy", count: 1
+    assert_select "#agree-document-1", count: 0
     assert_select "#agree-document-0", text: /Be kind/
-    assert_select "#agree-document-1", text: /We keep receipts/
     assert_select "div.max-w-xl"
     assert_select "div.justify-end button[type=submit]", text: "Agree and continue"
     assert_select "[data-controller='flat-pack--collapse']", count: 0
     assert_select "div.mt-3.mb-3", count: 0
     assert_select "div.mt-3.mb-6", count: 0
 
-    assert_difference -> { RecordingStudioTermsAndConditions::Acceptance.count }, 2 do
+    assert_difference -> { RecordingStudioTermsAndConditions::Acceptance.count }, 1 do
       post recording_studio_terms_and_conditions.acceptance_path
     end
     assert_redirected_to "/"
     assert_empty RecordingStudioTermsAndConditions.pending_published_list(@user)
     assert RecordingStudioTermsAndConditions.accepted?(@user, kind: "terms_and_condition")
+    refute RecordingStudioTermsAndConditions.accepted?(@user, kind: "privacy_policy")
+
+    follow_redirect!
+    assert_response :success
+
+    assert_difference -> { RecordingStudioTermsAndConditions::Acceptance.count }, 1 do
+      RecordingStudioTermsAndConditions.accept!(@user, privacy.recordable, { "source" => "continue_notice" })
+    end
     assert RecordingStudioTermsAndConditions.accepted?(@user, kind: "privacy_policy")
+    refute RecordingStudioTermsAndConditions.requires_acceptance?(@user)
 
     assert_no_difference -> { RecordingStudioTermsAndConditions::Acceptance.count } do
       RecordingStudioTermsAndConditions.accept!(@user, terms.recordable, { "source" => "continue_notice" })
@@ -165,7 +179,7 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "re-accept after new live versions keeps the updated titles" do
+  test "a new terms version gates again and a new privacy version does not" do
     terms = record_terms(@root, title: "Studio Terms", body: "Be kind.")
     publish_terms!(terms, slug: "re-terms-#{SecureRandom.hex(4)}")
     privacy = record_terms(
@@ -176,48 +190,37 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     )
     publish_terms!(privacy, slug: "re-privacy-#{SecureRandom.hex(4)}")
     RecordingStudioTermsAndConditions.accept!(@user, terms, { "source" => "clickwrap" })
-    RecordingStudioTermsAndConditions.accept!(@user, privacy, { "source" => "clickwrap" })
 
-    revised_terms = terms.root_recording.revise(terms, actor: @admin) { |doc| doc.body = "Be kinder." }
-    publish_terms!(revised_terms, slug: "re-terms-v2-#{SecureRandom.hex(4)}")
     revised_privacy = privacy.root_recording.revise(privacy, actor: @admin) { |doc| doc.body = "We keep more receipts." }
     publish_terms!(revised_privacy, slug: "re-privacy-v2-#{SecureRandom.hex(4)}")
 
     sign_in @user
     switch_to_workspace(@workspace)
 
-    get recording_studio_terms_and_conditions.acceptance_path
-    assert_response :success
-    assert_select "h1", text: "We have updated our terms and conditions and privacy policy."
-  end
-
-  test "an updated document beside a new one uses the updated title" do
-    terms = record_terms(@root, title: "Studio Terms", body: "Be kind.")
-    publish_terms!(terms, slug: "mix-terms-#{SecureRandom.hex(4)}")
-    RecordingStudioTermsAndConditions.accept!(@user, terms, { "source" => "clickwrap" })
-
-    revised = terms.root_recording.revise(terms, actor: @admin) { |doc| doc.body = "Be kinder." }
-    publish_terms!(revised, slug: "mix-terms-v2-#{SecureRandom.hex(4)}")
-    privacy = record_terms(
-      @root,
-      title: "Studio Privacy",
-      body: "We keep receipts.",
-      kind: RecordingStudioTermsAndConditions::Terms::KIND_PRIVACY
+    refute RecordingStudioTermsAndConditions.requires_acceptance?(@user)
+    refute RecordingStudioTermsAndConditions.reaccepting?(@user)
+    assert_empty RecordingStudioTermsAndConditions.reaccepting_actors_for(
+      recording_id: revised_privacy.id,
+      terms_id: revised_privacy.recordable.id
     )
-    publish_terms!(privacy, slug: "mix-privacy-#{SecureRandom.hex(4)}")
-
-    sign_in @user
-    switch_to_workspace(@workspace)
-
-    get recording_studio_terms_and_conditions.acceptance_path
+    get "/"
     assert_response :success
+
+    revised_terms = terms.root_recording.revise(terms, actor: @admin) { |doc| doc.body = "Be kinder." }
+    publish_terms!(revised_terms, slug: "re-terms-v2-#{SecureRandom.hex(4)}")
+
     assert RecordingStudioTermsAndConditions.reaccepting?(@user)
-    assert_select "h1", text: "We have updated our terms and conditions and privacy policy."
-    refute_select "h1", text: "Terms and Conditions and Privacy Policy"
-    assert_select "button[type=button][data-modal-id]", count: 2
+    get "/"
+    assert_redirected_to recording_studio_terms_and_conditions.acceptance_path
+    follow_redirect!
+    assert_select "h1", text: "We have updated our terms and conditions."
+    refute_includes CGI.unescapeHTML(response.body), "privacy policy"
+    assert_select "button[type=button][data-modal-id]", count: 1
+    assert_includes response.body, "Be kinder."
+    refute_includes response.body, "We keep more receipts."
   end
 
-  test "first-time privacy-only accept page names Privacy Policy" do
+  test "a published privacy policy alone does not open the agree screen" do
     unpublish_live_terms!
     privacy = record_terms(
       @root,
@@ -230,12 +233,18 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     sign_in @user
     switch_to_workspace(@workspace)
 
+    refute RecordingStudioTermsAndConditions.requires_acceptance?(@user)
+    get "/"
+    assert_response :success
+
     get recording_studio_terms_and_conditions.acceptance_path
     assert_response :success
-    assert_select "h1", text: "Privacy Policy"
+    assert_includes response.body, "Nothing to agree to yet"
+    refute_includes response.body, "Studio Privacy"
+    refute_includes response.body, "We keep receipts."
   end
 
-  test "accept page shows only the pending kind and titles it" do
+  test "accepted terms leave the app open while a live privacy policy stays off the agree screen" do
     terms = record_terms(@root, title: "Studio Terms", body: "Be kind.")
     publish_terms!(terms, slug: "only-terms-#{SecureRandom.hex(4)}")
     privacy = record_terms(
@@ -250,17 +259,15 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     sign_in @user
     switch_to_workspace(@workspace)
 
+    get "/"
+    assert_response :success
+
     get recording_studio_terms_and_conditions.acceptance_path
     assert_response :success
-    assert_select "h1", text: "Privacy Policy"
-    refute_select "h1", text: "We have updated our privacy policy."
-    assert_includes response.body, "Studio Privacy"
-    refute_includes response.body, "Studio Terms"
-    assert_select "button[type=button][data-modal-id='agree-document-0']", text: "Studio Privacy", count: 1
-    assert_select "#agree-document-0 h1", text: "Studio Privacy", count: 1
-    assert_select "#agree-document-0", text: /We keep receipts/
-    assert_select "[data-controller='flat-pack--collapse']", count: 0
-    refute_match(/Terms & Conditions and privacy policy/, CGI.unescapeHTML(response.body))
+    assert_select "h1", text: "Terms and Conditions"
+    assert_includes response.body, "Studio Terms"
+    refute_includes response.body, "Studio Privacy"
+    refute_match(/privacy policy/i, CGI.unescapeHTML(response.body))
   end
 
   test "public privacy route and published_url use /privacy" do
@@ -286,7 +293,7 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     refute_includes privacy.recordable.published_url, "/terms/"
   end
 
-  test "continue notice and agree checkbox mention privacy with modal and new tab" do
+  test "agree helper links the published privacy policy outside the agreement sentence" do
     terms = record_terms(@root, title: "Studio Terms", body: "Be kind.")
     publish_terms!(terms, slug: "helper-terms-#{SecureRandom.hex(4)}")
     privacy = record_terms(
@@ -302,17 +309,17 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
 
     get "/agree_helper"
     assert_response :success
-    assert_includes CGI.unescapeHTML(response.body), "privacy policy"
-    assert_match(/and <a[^>]*>privacy policy<\/a>/, response.body)
     assert_includes response.body, "I agree to these"
+    refute_match(/and <a[^>]*>privacy policy<\/a>/, response.body)
+    refute_includes CGI.unescapeHTML(response.body), "I agree to these terms and privacy policy"
     assert_select "a.flat-pack-link[href*='/terms/']", text: "terms"
-    assert_select "a.flat-pack-link[href*='/privacy/'][target=_blank]", text: "privacy policy"
+    assert_select "a.flat-pack-link[href*='/privacy/'][target=_blank]", text: "Privacy Policy", count: 1
     assert_select "button[type=button][data-modal-id]", text: "Terms & Conditions"
-    assert_select "button[type=button][data-modal-id]", text: "privacy policy"
+    assert_select "button[type=button][data-modal-id]", text: "privacy policy", count: 0
     css_select("button[type=button][data-modal-id]").each do |button|
       assert_nil button["href"]
       assert_select "[id=?]", button["data-modal-id"]
     end
-    assert_select "[data-controller='flat-pack--modal']", count: 2
+    assert_select "[data-controller='flat-pack--modal']", count: 1
   end
 end

@@ -24,12 +24,12 @@ class SignupAgreeTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][name=agreed]", count: 0
     assert_includes CGI.unescapeHTML(response.body), "By continuing, you agree"
     assert_includes response.body, "Terms &amp; Conditions"
-    assert_match(/privacy policy/, response.body)
+    refute_match(/privacy policy/i, CGI.unescapeHTML(response.body))
     assert_includes response.body, '<p class="text-xs text-[var(--surface-muted-content-color)]">'
     assert_select "div.mt-3.mb-3"
     assert_select "div.mt-3.mb-6", count: 0
     assert_select "button[type=button][data-modal-id]", text: "Terms & Conditions"
-    assert_select "button[type=button][data-modal-id]", text: "privacy policy"
+    assert_select "button[type=button][data-modal-id]", text: "privacy policy", count: 0
     css_select("button[type=button][data-modal-id]").each do |button|
       assert_nil button["href"]
       assert_select "[id=?]", button["data-modal-id"]

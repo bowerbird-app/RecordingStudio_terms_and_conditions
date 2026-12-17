@@ -16,6 +16,24 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.30.0 to 0.31.0
+
+No Terms schema change. Pin `0.31.0`.
+
+Forced acceptance is Terms and Conditions only. `pending_published_list`, `requires_acceptance?`, `reaccepting?`, the Agree screen, signup `accept!`, and `terms_pending_published_list` ignore `privacy_policy`. Gate pending is 0 or 1. Publishing or revising a Privacy Policy does not redirect to Agree and does not block the app.
+
+`terms_current_published_for` still returns the published Privacy Policy when `kind` is `privacy_policy`. `terms_accepted` still reports a privacy receipt. `accept!` still accepts a live Privacy Policy, raises `NotLive` for a draft, and stays idempotent. There is no API accept action. Receipts stay append-only. `:terms_acceptances` still counts privacy receipts and still groups by kind.
+
+The publish hook still fires for a Privacy Policy, with the same `recording_id` and `terms_id` payload. SoleLive still keeps one live document per kind. `reaccepting_actors_for` returns `[]` for that publish, so a host mailer that uses the list does not ask people to accept the new privacy copy.
+
+Admin still creates, edits, publishes, and histories a Privacy Policy. The public page stays `/privacy/:uuid/:slug`.
+
+`recording_studio_terms_continue_notice` and `recording_studio_terms_agree` no longer name the Privacy Policy from the pending list. Render `recording_studio_terms_privacy_link` for a new-tab link to the published page. That link does not write a receipt. A host that passes the privacy document in `pending:` still gets it in the agreement sentence and should `accept!` that document itself.
+
+`RecordingStudio_onboarding` calls `requires_acceptance?` before onboarding, so it waits only on Terms and Conditions. `featured_in` still prepends its gate root helper. A privacy publish there no longer blocks signed-in pages. `RecordingStudio_pages` uses the standard initializer and picks up the same gate when it pins `0.31.0`.
+
+Delete host translations of `accept.first.privacy`, `accept.first.both`, `accept.updated.privacy`, and `accept.updated.both`. Agree titles are `accept.first.terms` and `accept.updated.terms`. `terms_accept_page_title` no longer takes `pending:`. Delete that argument from a host call.
+
 ## Upgrade from 0.29.0 to 0.30.0
 
 No Terms schema change. Pin `0.30.0`. The public Terms and Privacy page uses the layout heading for the document title (`content_for :title`) and the version date (`content_for :subtitle`). Do not render a second heading with the same words. A host layout that replaces the default must render that heading once. The continue-notice modal and the Agree document modal show the document title in the modal body. Do not add the same title again in the modal header. Agree opens each pending document from a button. The action label is `accept.continue` ("Agree and continue"). Update a host translation of the old "Continue" label. The Agree column is narrow, and it does not render `recording_studio_terms_continue_notice`. The heading has no version date; that date stays in the document modal and on the public page. A first visit names the pending kinds. An earlier accepted version uses the updated sentence, including when a new document is pending beside that update. A brand-new pending kind, with no earlier version of that kind, keeps the first-time title. Host forms such as signup and create-password still use the continue-notice helper. Routes, `accept!`, receipts, SoleLive, and the public URLs (`/terms/:uuid/:slug`, `/privacy/:uuid/:slug`) are unchanged. Agree is the document buttons and **Agree and continue**, with no checkbox. Agree POST still writes `{ "source" => "continue_notice" }`.

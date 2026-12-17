@@ -19,7 +19,9 @@ module ApplicationHelper
   end
 
   def recording_studio_terms_demo_documents
-    RecordingStudioTermsAndConditions.current_published_by_kind.values.compact
+    RecordingStudioTermsAndConditions::Terms::CLICKWRAP_KINDS.filter_map do |kind|
+      RecordingStudioTermsAndConditions.current_published_for(kind: kind)
+    end
   end
 
   def dummy_admin_root_recording

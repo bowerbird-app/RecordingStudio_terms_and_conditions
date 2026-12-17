@@ -9,7 +9,7 @@
     ) %>
   <% else %>
     <%= render FlatPack::PageTitle::Component.new(
-      title: terms_accept_page_title(@terms, reaccepting: @reaccepting, pending: agree_documents),
+      title: terms_accept_page_title(@terms, reaccepting: @reaccepting),
       variant: :h1
     ) %>
 

@@ -36,6 +36,37 @@ class TermsApiTest < ActionDispatch::IntegrationTest
     assert_equal false, before.fetch("accepted")
   end
 
+  test "pending list omits privacy while current published still returns it" do
+    privacy = record_terms(
+      @root,
+      title: "Studio Privacy",
+      body: "Private.",
+      kind: "privacy_policy",
+      actor: @owner
+    )
+    publish_terms!(privacy, slug: "api-privacy-#{SecureRandom.hex(4)}", actor: @owner)
+
+    pending = call(:get, "#{BASE}/workspaces/#{@root.id}/actions/terms_pending_published_list", @token)
+    assert_equal ["terms_and_condition"], pending.fetch("terms").map { |row| row.fetch("kind") }
+
+    current = call(
+      :get,
+      "#{BASE}/workspaces/#{@root.id}/actions/terms_current_published_for",
+      @token,
+      { kind: "privacy_policy" }
+    )
+    assert_equal "Studio Privacy", current.fetch("terms").fetch("title")
+    assert_equal "privacy_policy", current.fetch("terms").fetch("kind")
+
+    accepted = call(
+      :get,
+      "#{BASE}/workspaces/#{@root.id}/actions/terms_accepted",
+      @token,
+      { kind: "privacy_policy" }
+    )
+    assert_equal false, accepted.fetch("accepted")
+  end
+
   test "unauthenticated calls are 401" do
     get "#{BASE}/workspaces/#{@root.id}/actions/terms_pending_published_list", as: :json
     assert_response :unauthorized

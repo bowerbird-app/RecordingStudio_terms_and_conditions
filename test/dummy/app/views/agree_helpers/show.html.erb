@@ -14,7 +14,8 @@
       "<" + "%= recording_studio_terms_agree(inside_form: true) %" + ">",
       "<" + "%= recording_studio_terms_agree(link_terms: true) %" + ">",
       "<" + "%= recording_studio_terms_continue_notice %" + ">",
-      "<" + "%= recording_studio_terms_continue_notice(link: false) %" + ">"
+      "<" + "%= recording_studio_terms_continue_notice(link: false) %" + ">",
+      "<" + "%= recording_studio_terms_privacy_link %" + ">"
     ].join("\n")
   ) %>
 
@@ -31,6 +32,7 @@
   <%= form_with url: agree_helper_path, method: :post do %>
     <%= hidden_field_tag :source, "continue_notice" %>
     <%= recording_studio_terms_continue_notice(pending: demo_documents) %>
+    <%= recording_studio_terms_privacy_link %>
     <%= render FlatPack::Button::Component.new(
       text: t("dummy.agree_helper.continue", default: "Continue"),
       style: :primary,

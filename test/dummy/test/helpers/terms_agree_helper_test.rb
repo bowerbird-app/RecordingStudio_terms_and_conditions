@@ -102,7 +102,7 @@ class TermsAgreeHelperTest < ActionView::TestCase
                     '<p class="text-xs text-[var(--surface-muted-content-color)]">'
   end
 
-  test "accept page title names first-time pending kinds" do
+  test "accept page title stays on terms even when a privacy document is passed" do
     terms = Struct.new(:title, :kind).new("Studio Terms", "terms_and_condition")
     privacy = Struct.new(:title, :kind).new("Studio Privacy", "privacy_policy")
     def terms.terms_and_condition? = true
@@ -110,30 +110,11 @@ class TermsAgreeHelperTest < ActionView::TestCase
     def privacy.terms_and_condition? = false
     def privacy.privacy_policy? = true
 
-    assert_equal "Terms and Conditions",
-                 terms_accept_page_title(terms, pending: [terms])
-    assert_equal "Privacy Policy",
-                 terms_accept_page_title(privacy, pending: [privacy])
-    assert_equal "Terms and Conditions and Privacy Policy",
-                 terms_accept_page_title(terms, pending: [terms, privacy])
-    assert_equal "Terms and Conditions",
-                 terms_accept_page_title(nil)
-  end
-
-  test "accept page title names the update when reaccepting" do
-    terms = Struct.new(:title, :kind).new("Studio Terms", "terms_and_condition")
-    privacy = Struct.new(:title, :kind).new("Studio Privacy", "privacy_policy")
-    def terms.terms_and_condition? = true
-    def terms.privacy_policy? = false
-    def privacy.terms_and_condition? = false
-    def privacy.privacy_policy? = true
-
+    assert_equal "Terms and Conditions", terms_accept_page_title(terms)
+    assert_equal "Terms and Conditions", terms_accept_page_title(privacy)
+    assert_equal "Terms and Conditions", terms_accept_page_title(nil)
     assert_equal "We have updated our terms and conditions.",
-                 terms_accept_page_title(terms, reaccepting: true, pending: [terms])
-    assert_equal "We have updated our privacy policy.",
-                 terms_accept_page_title(privacy, reaccepting: true, pending: [privacy])
-    assert_equal "We have updated our terms and conditions and privacy policy.",
-                 terms_accept_page_title(terms, reaccepting: true, pending: [terms, privacy])
+                 terms_accept_page_title(terms, reaccepting: true)
     assert_equal "We have updated our terms and conditions.",
                  terms_accept_page_title(nil, reaccepting: true)
   end
@@ -231,6 +212,18 @@ class TermsAgreeHelperTest < ActionView::TestCase
     assert_includes html, 'href="/privacy/2/studio"'
     assert_includes html, 'target="_blank"'
     assert_includes html, "privacy policy"
+  end
+
+  test "privacy link points at the published privacy page" do
+    recording = record_terms(title: "Studio Privacy", body: "<p>Private.</p>", kind: "privacy_policy")
+    publish_terms!(recording, slug: "studio-privacy-link")
+
+    html = recording_studio_terms_privacy_link
+
+    assert_includes html, "/privacy/"
+    assert_includes html, "studio-privacy-link"
+    assert_includes html, 'target="_blank"'
+    assert_includes html, "Privacy Policy"
   end
 
   test "agree checkbox wraps with comfortable gap before the host button" do

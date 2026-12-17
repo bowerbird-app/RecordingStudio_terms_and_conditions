@@ -174,7 +174,7 @@ class TermsAdminRootApiTest < ActionDispatch::IntegrationTest
     assert_response :success, response.body
     assert_equal true, again.dig("release", "released")
     assert_equal live_id, again.dig("release", "id")
-    assert RecordingStudioTermsAndConditions.requires_acceptance?(@acceptor)
+    refute RecordingStudioTermsAndConditions.requires_acceptance?(@acceptor)
     refute RecordingStudioTermsAndConditions.accepted?(@acceptor, kind: kind)
   end
 

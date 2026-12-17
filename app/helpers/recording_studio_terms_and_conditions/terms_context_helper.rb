@@ -8,7 +8,23 @@ module RecordingStudioTermsAndConditions
       list = RecordingStudioTermsAndConditions.pending_published_list(actor)
       return list if list.any?
 
-      RecordingStudioTermsAndConditions.current_published_by_kind.values.compact
+      RecordingStudioTermsAndConditions::Terms::CLICKWRAP_KINDS.filter_map do |kind|
+        RecordingStudioTermsAndConditions.current_published_for(kind: kind)
+      end
+    end
+
+    def recording_studio_terms_privacy_link(text: nil)
+      privacy = RecordingStudioTermsAndConditions.current_published_for(
+        kind: RecordingStudioTermsAndConditions::Terms::KIND_PRIVACY
+      )
+      url = privacy.try(:published_url).presence
+      return if url.blank?
+
+      render(
+        FlatPack::Link::Component.new(href: url, target: "_blank").with_content(
+          text.nil? ? Copy.t("kinds.privacy") : text
+        )
+      )
     end
 
     def recording_studio_terms_agree_actor
