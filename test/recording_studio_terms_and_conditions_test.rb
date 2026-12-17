@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.28.3", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.29.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -337,6 +337,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes layout, "publishable_head_tags"
     assert_includes layout, "skip_page_nav"
     assert_includes layout, "publishable_document_title"
+    assert_includes layout, "page_nav_button_group"
+    assert_includes layout, "layout_heading"
 
     helper = File.read(File.expand_path("dummy/app/helpers/application_helper.rb", __dir__))
     refute_includes helper, "def dummy_top_nav"
@@ -441,6 +443,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes helper, "form_with"
     application_helper = engine_source("app/helpers/recording_studio_terms_and_conditions/application_helper.rb")
     assert_includes application_helper, "include TablePaginationHelper"
+    assert_includes application_helper, "include DocumentNavHelper"
+    assert_includes application_helper, "layout_heading:"
     assert_includes application_helper, "include ContinueNoticeHelper"
     pagination_helper = engine_source(
       "app/helpers/recording_studio_terms_and_conditions/table_pagination_helper.rb"
@@ -492,7 +496,9 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes public_show, "<article>"
     assert_includes public_show, "published_terms/document"
     refute_includes public_show, "-mt-5 mb-6"
-    assert_includes admin_index, "page_title.slot"
+    assert_includes admin_index, 'terms_register_nav("New"'
+    assert_includes admin_index, "layout_heading: true"
+    refute_includes admin_index, "page_title.slot"
     assert_includes admin_index, 'title: "Published"'
     refute_includes admin_index, 'title: "Category"'
     refute_includes admin_index, 'title: "Coverage"'
@@ -502,14 +508,26 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes admin_index, 'title: "Terms and Conditions"'
     assert_includes admin_index, 'terms_copy("kinds.terms")'
     refute_includes admin_index, '|| "Terms and Conditions"'
-    assert_includes admin_index, 'text: "New"'
+    assert_includes admin_index, "icon: :plus"
     refute_includes admin_index, 'text: "Write terms"'
-    assert_includes admin_show, "terms_heading_date"
-    assert_includes admin_show, 'title: "Current version"'
-    assert_includes admin_show, 'text: "View full text"'
-    assert_includes admin_show, 'title: "Unreleased changes"'
+    assert_includes admin_show, "terms_document_page"
+    assert_includes admin_show, "current: :current"
+    assert_includes admin_show, "terms_version_label"
+    assert_includes admin_show, '"Live"'
+    assert_includes admin_show, '"Draft"'
+    assert_includes admin_show, 'text: "View live page"'
+    assert_includes admin_show, "Not published yet"
+    assert_includes admin_show, "terms_content"
+    refute_includes admin_show, "FlatPack::PageTitle::Component"
+    refute_includes admin_show, "kind_label"
     assert_includes engine_source("#{views}/admin/terms/text.html.erb"), "terms_content"
-    assert_includes admin_show, 'text: "Agreement history"'
+    assert_includes engine_source("#{views}/admin/terms/text.html.erb"), "terms_document_nav"
+    changes = engine_source("#{views}/admin/terms/changes.html.erb")
+    assert_includes changes, "terms_document_page"
+    assert_includes changes, "current: :changes"
+    assert_includes changes, "terms_release_hold"
+    assert_includes changes, 'text: "Release"'
+    assert_includes changes, "style: :primary"
     assert_includes admin_show, "terms_publishable_quick_actions"
     refute_includes admin_show, 'text: "Publish"'
     refute_includes admin_show, "Public page"
@@ -518,16 +536,24 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes application_helper, "def terms_publishable_quick_actions"
     assert_includes application_helper, "EnsureChild"
     assert_includes controller, "RecordingStudioPublishable::ApplicationHelper"
-    assert_includes admin_show, "admin_term_users_path"
+    document_nav = engine_source("app/helpers/recording_studio_terms_and_conditions/document_nav_helper.rb")
+    assert_includes document_nav, "register_page_nav"
+    assert_includes document_nav, '[:current, "Current"]'
+    assert_includes document_nav, '[:edit, "Edit"]'
+    assert_includes document_nav, '[:changes, "Unreleased changes"]'
+    assert_includes document_nav, '[:history, "Agreement history"]'
+    assert_includes document_nav, "def terms_document_subtitle"
+    assert_includes document_nav, "casecmp?"
+    assert_includes document_nav, "FlatPack::Badge::Component"
     refute_includes admin_show, "Who agreed"
-    assert_includes admin_show, 'text: "Edit"'
     refute_includes admin_show, 'text: "Edit sections"'
-    assert_includes admin_show, 'text: "Release"'
     refute_includes admin_show, "snapshot"
     users = engine_source("#{views}/admin/term_users/index.html.erb")
     version = engine_source("#{views}/admin/term_users/show.html.erb")
-    assert_includes users, 'title: "Agreement history"'
+    assert_includes users, "terms_document_page"
+    assert_includes users, "current: :history"
     assert_includes users, "terms_users_subtitle"
+    assert_includes users, "terms_current_agreement_count"
     assert_includes users, "terms_table_pagination"
     assert_includes version, "Nobody has agreed to this version yet."
     refute_includes version, "ticks the box"
@@ -546,6 +572,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     section_edit = engine_source("#{views}/admin/sections/edit.html.erb")
     reorder = engine_source("#{views}/admin/shared/_reorder_modal.html.erb")
     clause_edit = engine_source("#{views}/admin/clauses/edit.html.erb")
+    assert_includes sections_index, "terms_document_page"
+    assert_includes sections_index, "current: :edit"
     assert_includes sections_index, 'text: "Section"'
     assert_includes sections_index, 'icon: "plus"'
     refute_includes sections_index, 'text: "Add section"'
@@ -1043,9 +1071,13 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.29.0]"
+    assert_includes changelog, "Upgrade notes (0.28.3 → 0.29.0)"
+    assert_includes changelog, "compare/v0.29.0...HEAD"
+    assert_includes changelog, "compare/v0.28.3...v0.29.0"
+    assert_includes changelog, "register_page_nav"
     assert_includes changelog, "## [0.28.3]"
     assert_includes changelog, "Upgrade notes (0.28.2 → 0.28.3)"
-    assert_includes changelog, "compare/v0.28.3...HEAD"
     assert_includes changelog, "compare/v0.28.2...v0.28.3"
     assert_includes changelog, "access_avatars false"
     assert_includes changelog, "## [0.28.2]"
@@ -1101,6 +1133,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.28.3 to 0.29.0"
+    assert_includes notes, "page_nav_button_group"
     assert_includes notes, "Upgrade from 0.28.2 to 0.28.3"
     assert_includes notes, "access_avatars false"
     assert_includes notes, "Upgrade from 0.28.1 to 0.28.2"
@@ -1116,6 +1150,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.28.3"
+    assert_includes readme, "register_page_nav"
     assert_includes readme, "Upgrading from 0.28.2"
     assert_includes readme, "Upgrading from 0.28.1"
     assert_includes readme, "kinds.terms"

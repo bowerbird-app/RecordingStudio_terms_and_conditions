@@ -1,12 +1,12 @@
-<% terms_page_nav(title: "New Terms and Conditions", back_url: terms_admin_hub_path, back_label: "Admin") %>
+<% terms_page_nav(
+  title: "New Terms and Conditions",
+  subtitle: "Save a draft. Publish when it should go live.",
+  back_url: terms_admin_hub_path,
+  back_label: "Admin",
+  layout_heading: true
+) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: "New Terms and Conditions",
-    subtitle: "Save a draft. Publish when it should go live.",
-    variant: :h1
-  ) %>
-
   <%= form_with url: admin_terms_path, method: :post, scope: :terms, class: "flex w-full flex-col gap-6" do %>
     <%= render "form", title: @title, body: @body, kind: @kind, available_kinds: @available_kinds %>
     <div class="inline-block">

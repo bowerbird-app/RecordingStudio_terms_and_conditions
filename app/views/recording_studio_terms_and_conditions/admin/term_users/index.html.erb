@@ -1,11 +1,10 @@
-<% terms_page_nav(title: "Agreement history", back_url: admin_term_path(@terms_recording), back_label: @terms.title) %>
+<% terms_document_page(@terms_recording, @terms, current: :history, subtitle: terms_users_subtitle(@terms)) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: "Agreement history",
-    subtitle: terms_users_subtitle(@terms),
-    variant: :h1
-  ) %>
+  <% current_count = terms_current_agreement_count(@terms_recording) %>
+  <% if current_count %>
+    <p><%= terms_agreed_count(current_count) %> on the current version.</p>
+  <% end %>
 
   <% if @versions.blank? %>
     <%= render FlatPack::EmptyState::Component.new(

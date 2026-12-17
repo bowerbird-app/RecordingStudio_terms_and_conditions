@@ -1,18 +1,11 @@
-<% terms_page_nav(title: "Terms and Conditions", back_url: terms_admin_hub_path, back_label: "Admin") %>
-
-<%= render FlatPack::PageTitle::Component.new(
+<% terms_page_nav(
   title: "Terms and Conditions",
   subtitle: "Draft here. Publish next door.",
-  variant: :h1
-) do |page_title| %>
-  <% page_title.slot do %>
-    <%= render FlatPack::Button::Component.new(
-      text: "New",
-      style: :primary,
-      href: new_admin_term_path
-    ) %>
-  <% end %>
-<% end %>
+  back_url: terms_admin_hub_path,
+  back_label: "Admin",
+  layout_heading: true
+) %>
+<% terms_register_nav("New", new_admin_term_path, role: :primary, icon: :plus) %>
 
 <% if @terms_recordings.blank? %>
   <%= render FlatPack::EmptyState::Component.new(

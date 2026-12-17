@@ -1,12 +1,13 @@
-<% terms_page_nav(title: "Release", back_url: admin_term_path(@terms_recording), back_label: @terms.title) %>
+<% terms_page_nav(
+  title: "Release",
+  subtitle: @unreleased ? "People will have to agree to this version." : "Nothing new to release.",
+  back_url: changes_admin_term_path(@terms_recording),
+  back_label: "Unreleased changes",
+  layout_heading: true
+) %>
+<% terms_document_nav(@terms_recording, current: :changes) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: "Release",
-    subtitle: @unreleased ? "People will have to agree to this version." : "Nothing new to release.",
-    variant: :h1
-  ) %>
-
   <%= form_with url: release_admin_term_path(@terms_recording), method: :post, scope: :terms, class: "flex w-full flex-col gap-6" do %>
     <%= render FlatPack::TextInput::Component.new(
       name: "terms[title]",

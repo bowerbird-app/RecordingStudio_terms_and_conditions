@@ -1,30 +1,21 @@
-<% terms_page_nav(title: "Sections", back_url: admin_term_path(@terms_recording), back_label: @terms.title) %>
+<% terms_document_page(@terms_recording, @terms, current: :edit) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: "Sections",
-    subtitle: @terms.title,
-    variant: :h1
-  ) do |page_title| %>
-    <% page_title.slot do %>
-      <% if @unreleased %>
-        <%= render FlatPack::Badge::Component.new(text: "Unreleased changes", style: :warning, size: :sm) %>
-      <% end %>
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="inline-block">
+      <%= render FlatPack::Button::Component.new(
+        text: "Section",
+        icon: "plus",
+        style: :primary,
+        href: new_admin_term_section_path(@terms_recording)
+      ) %>
+    </div>
+    <% if @sections.any? %>
       <div class="inline-block">
-        <%= render FlatPack::Button::Component.new(
-          text: "Section",
-          icon: "plus",
-          style: :primary,
-          href: new_admin_term_section_path(@terms_recording)
-        ) %>
+        <%= render FlatPack::Button::Component.new(text: "Reorder", style: :secondary, data: { modal_id: "terms-sections-order" }) %>
       </div>
-      <% if @sections.any? %>
-        <div class="inline-block">
-          <%= render FlatPack::Button::Component.new(text: "Reorder", style: :secondary, data: { modal_id: "terms-sections-order" }) %>
-        </div>
-      <% end %>
     <% end %>
-  <% end %>
+  </div>
 
   <% if @sections.empty? %>
     <%= render FlatPack::EmptyState::Component.new(title: "No sections yet", description: "Add a section to start the outline.") %>

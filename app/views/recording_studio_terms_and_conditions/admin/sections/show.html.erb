@@ -1,20 +1,18 @@
-<% terms_page_nav(title: @section.heading, back_url: admin_term_sections_path(@terms_recording), back_label: "Sections") %>
+<% terms_page_nav(
+  title: "#{@section.number}. #{@section.heading}",
+  subtitle: "Section",
+  back_url: admin_term_sections_path(@terms_recording),
+  back_label: "Sections",
+  layout_heading: true
+) %>
+<% terms_document_nav(@terms_recording, current: :edit) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: "#{@section.number}. #{@section.heading}",
-    subtitle: "Section",
-    variant: :h1
-  ) do |page_title| %>
-    <% page_title.slot do %>
-      <% if @unreleased %>
-        <%= render FlatPack::Badge::Component.new(text: "Unreleased changes", style: :warning, size: :sm) %>
-      <% end %>
-      <%= terms_changed_badge(@changes, @section.id) %>
-    <% end %>
-  <% end %>
-
   <div class="flex flex-wrap items-center gap-3">
+    <% if @unreleased %>
+      <%= render FlatPack::Badge::Component.new(text: "Unreleased changes", style: :warning, size: :sm) %>
+    <% end %>
+    <%= terms_changed_badge(@changes, @section.id) %>
     <div class="inline-block">
       <%= render FlatPack::Button::Component.new(
         text: "Add clause",

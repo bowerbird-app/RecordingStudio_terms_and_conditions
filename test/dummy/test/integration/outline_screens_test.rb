@@ -42,16 +42,32 @@ class OutlineScreensTest < ActionDispatch::IntegrationTest
 
     get routes.admin_term_path(@recording)
     assert_response :success
-    assert_includes response.body, "Current version"
-    assert_includes response.body, "View full text"
-    assert_includes response.body, "0 agreed"
+    assert_select "h1", text: "Booth rules", count: 1
+    assert_select "p", text: "Terms and Conditions", count: 1
+    assert_select "nav[aria-label='Page navigation'] a[aria-current=page]", text: "Current"
     assert_select "a", text: "Edit"
+    assert_select "a", text: "Unreleased changes"
+    assert_select "a", text: "Agreement history"
+    assert_includes response.body, "Live"
+    assert_includes response.body, "View live page"
+    assert_includes response.body, "Keep the door shut."
     refute_includes response.body, "Edit sections"
-    assert_includes response.body, "No unreleased changes"
+    refute_includes response.body, "Not published yet"
     assert_select "a", text: "Review changes", count: 0
     assert_select "a", text: "Release", count: 0
+    refute_includes response.body, "badge-warning-background-color"
     refute_includes response.body, "Publish now"
     refute_match(/agreed of \d+/, response.body)
+
+    get routes.changes_admin_term_path(@recording)
+    assert_response :success
+    assert_includes response.body, "No unreleased changes"
+    assert_includes response.body, "No changes to release"
+    assert_select "button", text: "Release", count: 0
+
+    get routes.admin_term_users_path(@recording)
+    assert_response :success
+    assert_includes response.body, "0 agreed on the current version."
 
     get routes.text_admin_term_path(@recording)
     assert_response :success
@@ -75,6 +91,7 @@ class OutlineScreensTest < ActionDispatch::IntegrationTest
       assert_includes svg.to_html, "M12 4.5v15m7.5-7.5h-15"
     end
     refute_includes response.body, 'data-flat-pack--icon-name-value="plus"'
+    assert_select "nav[aria-label='Page navigation'] a[aria-current=page]", text: "Edit"
     assert_select "a", text: "Edit section name"
     assert_select "a", text: "Edit clauses"
     assert_select "button", text: "Delete"
@@ -93,7 +110,7 @@ class OutlineScreensTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Three stays on the row."
     assert_includes response.body, "Second paragraph stays."
     assert_includes response.body, "Add clause"
-    assert_select "a", text: "Edit", count: 0
+    assert_select "nav[aria-label='Page navigation'] a[aria-current=page]", text: "Edit"
     assert_select "a", text: "Edit clause"
     assert_select "button", text: "Delete"
     assert_includes response.body, "Remove this clause?"
@@ -236,16 +253,21 @@ class OutlineScreensTest < ActionDispatch::IntegrationTest
 
     get routes.admin_term_path(released)
     assert_response :success
-    assert_includes response.body, "No unreleased changes"
-    assert_includes response.body, "1 agreed"
     assert_match(/Version 2 · released \d{1,2} \w{3} \d{4}, \d{2}:\d{2}/, response.body)
     assert_select "a", text: "Release", count: 0
     assert_select "a", text: "Review changes", count: 0
 
+    get routes.changes_admin_term_path(released)
+    assert_response :success
+    assert_includes response.body, "No unreleased changes"
+    assert_select "button", text: "Release", count: 0
+
     get routes.admin_term_users_path(released)
     assert_response :success
     assert_includes response.body, "Agreement history"
-    assert_equal 2, response.body.scan("1 agreed").size
+    assert_includes response.body, "1 agreed on the current version."
+    assert_select "nav[aria-label='Page navigation'] a[aria-current=page]", text: "Agreement history"
+    assert_equal 3, response.body.scan("1 agreed").size
     assert response.body.index("Version 2") < response.body.index("Version 1")
     assert_includes response.body, "Live"
 
@@ -263,5 +285,31 @@ class OutlineScreensTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Version 1"
     assert_includes response.body, second_person.email
     refute_includes response.body, first_person.email
+    assert_select "nav[aria-label='Page navigation'] a[aria-current=page]", text: "Agreement history"
+  end
+
+  test "one title when the kind matches, and release waits on an empty section" do
+    routes = recording_studio_terms_and_conditions
+    matched = terms_library.record(RecordingStudioTermsAndConditions::Terms, actor: @admin) do |terms|
+      terms.title = "Terms and Conditions"
+      terms.body = "Short rules."
+    end
+
+    get routes.admin_term_path(matched)
+    assert_response :success
+    assert_select "h1", text: "Terms and Conditions", count: 1
+    refute_select "p", text: "Terms and Conditions"
+    assert_includes response.body, "Draft"
+    assert_includes response.body, "Not published yet"
+    assert_select "nav[aria-label='Page navigation'] a[aria-current=page]", text: "Current"
+
+    RecordingStudioTermsAndConditions::Outline.add_section(@recording, heading: "Empty shelf", actor: @admin)
+
+    get routes.changes_admin_term_path(@recording)
+    assert_response :success
+    assert_includes response.body, "These sections have no clauses: Empty shelf"
+    assert_select "button", text: "Release", count: 0
+    assert_includes response.body, "badge-warning-background-color"
+    assert_select "nav[aria-label='Page navigation'] a[aria-current=page]", text: /Unreleased changes/
   end
 end

@@ -1,12 +1,13 @@
-<% terms_page_nav(title: "Full text", back_url: admin_term_path(@terms_recording), back_label: @terms.title) %>
+<% terms_page_nav(
+  title: "Full text",
+  subtitle: @version == "next" ? "The next release. Nobody has agreed to this yet." : "The text people agree to.",
+  back_url: admin_term_path(@terms_recording),
+  back_label: "Current",
+  layout_heading: true
+) %>
+<% terms_document_nav(@terms_recording, current: :current) %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
-  <%= render FlatPack::PageTitle::Component.new(
-    title: "Full text",
-    subtitle: @version == "next" ? "The next release. Nobody has agreed to this yet." : "The text people agree to.",
-    variant: :h1
-  ) %>
-
   <div class="flex flex-wrap gap-3">
     <div class="inline-block">
       <%= render FlatPack::Button::Component.new(
