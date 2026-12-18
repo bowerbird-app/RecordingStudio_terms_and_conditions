@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-18
+
+### Changed
+- The acceptance gate reads the live document in one database query and remembers it for the rest of the request. Another check in that request does not query again.
+- An accepted check uses `Acceptance.exists?` for that actor and that live version. It does not load the Terms wording or an Acceptance row.
+- `accept!`, publish, unpublish, trash, restore, and a scheduled publish or unpublish time drop that memory at once. The next check reads the database.
+- Public helper names and return values stay the same. There is no schema change and no `Rails.cache`.
+- The dummy app pins `image_processing` `~> 2.0` and updates `oauth2` to 2.1.0 and `crass` to 1.0.10. The gem does not depend on those.
+
+### Upgrade notes (0.31.0 → 0.32.0)
+- No Terms migration. Pin `0.32.0`.
+- Do not add a cache for the gate. Scheduled publish and unpublish times still come from the database.
+
 ## [0.31.0] - 2026-12-17
 
 ### Breaking
@@ -973,7 +986,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.28.3...v0.29.0
