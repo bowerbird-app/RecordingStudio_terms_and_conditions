@@ -170,6 +170,7 @@ module RecordingStudioTermsAndConditions
         RecordingStudioTermsAndConditions::OutlinePublish.install!
         RecordingStudioTermsAndConditions::LibraryStaffAccess.install!
         RecordingStudioTermsAndConditions::LibraryMoves.install!
+        RecordingStudioTermsAndConditions::LiveCatalog.install!
       end
     end
 
@@ -200,6 +201,7 @@ module RecordingStudioTermsAndConditions
         RecordingStudioTermsAndConditions::OutlinePublish.install!
         RecordingStudioTermsAndConditions::LibraryStaffAccess.install!
         RecordingStudioTermsAndConditions::LibraryMoves.install!
+        RecordingStudioTermsAndConditions::LiveCatalog.install!
       end
     end
   end

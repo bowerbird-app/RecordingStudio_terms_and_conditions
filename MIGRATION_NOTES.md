@@ -16,6 +16,12 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.31.0 to 0.32.0
+
+No Terms schema change. Pin `0.32.0`.
+
+The gate still redirects a signed-in person to Agree only for pending live Terms and Conditions. It reads the live document from the database and remembers that answer for the rest of the request. `accept!`, publish, unpublish, trash, restore, and a scheduled publish or unpublish time drop the memory, and the next check reads the database. The memory is `ActiveSupport::CurrentAttributes`. It is not `Rails.cache`. Public helper names and return values are unchanged. Receipts, SoleLive, Agree, and the public URLs are unchanged.
+
 ## Upgrade from 0.30.0 to 0.31.0
 
 No Terms schema change. Pin `0.31.0`.

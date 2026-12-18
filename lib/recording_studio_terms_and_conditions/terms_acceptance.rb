@@ -7,26 +7,36 @@ module RecordingStudioTermsAndConditions
         wanted = Terms.normalize_kind(kind)
         return if Terms::KINDS.exclude?(wanted)
 
-        current_published_by_kind[wanted]
+        publication = LiveCatalog.by_kind[wanted]
+        return if publication.blank?
+
+        load_terms([publication.terms_id])[publication.terms_id]
       end
 
       def current_published_by_kind
-        root_recording = library_recording
-        return {} if root_recording.blank?
+        catalog = LiveCatalog.by_kind
+        return {} if catalog.empty?
 
-        published_recordables_by_kind(root_recording)
+        loaded = load_terms(catalog.values.map(&:terms_id))
+        Terms::KINDS.each_with_object({}) do |kind, map|
+          publication = catalog[kind]
+          next if publication.blank?
+
+          terms = loaded[publication.terms_id]
+          map[kind] = terms if terms
+        end
       end
 
       def accepted?(actor, kind: Terms::DEFAULT_KIND)
         return false if actor.blank?
 
-        terms = current_published_for(kind: kind)
-        return false if terms.blank?
+        wanted = Terms.normalize_kind(kind)
+        return false if Terms::KINDS.exclude?(wanted)
 
-        recording = recording_for_terms(terms)
-        return false if recording.blank?
+        publication = LiveCatalog.by_kind[wanted]
+        return false if publication.blank?
 
-        acceptance_exists?(actor: actor, terms_recording_id: recording.id, terms_id: terms.id)
+        acceptance_recorded?(actor, publication)
       end
 
       def requires_acceptance?(actor)
@@ -61,13 +71,13 @@ module RecordingStudioTermsAndConditions
       end
 
       def pending_published_list(actor, *)
-        Terms::CLICKWRAP_KINDS.filter_map do |kind|
-          terms = current_published_for(kind: kind)
-          next if terms.blank?
-          next if actor.present? && accepted?(actor, kind: kind)
+        catalog = LiveCatalog.by_kind
+        pending = Terms::CLICKWRAP_KINDS.filter_map { |kind| catalog[kind] }
+        pending = pending.reject { |publication| actor.present? && acceptance_recorded?(actor, publication) }
+        return [] if pending.empty?
 
-          terms
-        end
+        loaded = load_terms(pending.map(&:terms_id))
+        pending.filter_map { |publication| loaded[publication.terms_id] }
       end
 
       def accept!(actor, version, provenance = {})
@@ -157,40 +167,11 @@ module RecordingStudioTermsAndConditions
         )
       end
 
-      def library_recording
-        RecordingStudioTermsAndConditions.library_root
-      end
-
       def sibling_terms_recording_ids(recording, kind:)
         wanted = Terms.normalize_kind(kind)
         return [] if Terms::KINDS.exclude?(wanted)
 
         SoleLive.terms_recordings_for(recording, kind: wanted).pluck(:id)
-      end
-
-      def published_recordables_by_kind(root_recording)
-        chosen = latest_live_recordings_by_kind(root_recording)
-        Terms::KINDS.each_with_object({}) do |kind, map|
-          map[kind] = chosen[kind].recordable if chosen[kind]
-        end
-      end
-
-      def latest_live_recordings_by_kind(root_recording)
-        recordings = root_recording.recordings_query(include_children: true, type: Terms.name)
-        live_ids = live_recording_ids(recordings)
-        return {} if live_ids.empty?
-
-        choose_live_by_kind(recordings.where(id: live_ids))
-      end
-
-      def choose_live_by_kind(live_recordings)
-        terms_by_id = Terms.where(id: live_recordings.select(:recordable_id)).index_by(&:id)
-        live_recordings.each_with_object({}) do |recording, chosen|
-          kind = terms_by_id[recording.recordable_id]&.kind.to_s
-          next if Terms::KINDS.exclude?(kind) || keep_existing_recording?(chosen[kind], recording)
-
-          chosen[kind] = recording
-        end
       end
 
       def latest_live_recording_for(recording, kind:)
@@ -257,8 +238,26 @@ module RecordingStudioTermsAndConditions
           RecordingStudio::Event.find_by(recordable_type: Terms.name, recordable_id: terms.id)&.recording
       end
 
-      def acceptance_exists?(actor:, terms_recording_id:, terms_id:)
-        receipt_for(actor: actor, terms_recording_id: terms_recording_id, terms_id: terms_id).present?
+      def acceptance_recorded?(actor, publication)
+        key = [actor.class.base_class.name, actor.id, publication.recording_id, publication.terms_id]
+        return RequestCache.acceptance_for(key) if RequestCache.acceptance_known?(key)
+
+        recorded = Acceptance.exists?(
+          actor_type: key[0],
+          actor_id: key[1],
+          terms_recording_id: key[2],
+          terms_id: key[3]
+        )
+        RequestCache.remember_acceptance(key, recorded)
+      end
+
+      def load_terms(terms_ids)
+        missing = terms_ids.map(&:to_s).uniq.reject { |terms_id| RequestCache.terms_known?(terms_id) }
+        if missing.any?
+          found = Terms.where(id: missing).index_by { |terms| terms.id.to_s }
+          RequestCache.remember_terms(missing.index_with { |terms_id| found[terms_id] })
+        end
+        RequestCache.terms_by_id
       end
 
       def normalize_provenance(provenance)
