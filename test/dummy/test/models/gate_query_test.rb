@@ -144,6 +144,22 @@ class GateQueryTest < ActiveSupport::TestCase
     assert_equal "Live wording", RecordingStudioTermsAndConditions.current_published_for.body
   end
 
+  test "trashing and restoring the terms recording drops and restores the gate" do
+    recording = publish_live("Parent trash")
+    assert RecordingStudioTermsAndConditions.requires_acceptance?(@actor)
+    assert_equal recording.recordable, RecordingStudioTermsAndConditions.current_published_for
+
+    recording.update!(trashed_at: Time.current)
+
+    refute RecordingStudioTermsAndConditions.requires_acceptance?(@actor)
+    assert_nil RecordingStudioTermsAndConditions.current_published_for
+
+    recording.update!(trashed_at: nil)
+
+    assert RecordingStudioTermsAndConditions.requires_acceptance?(@actor)
+    assert_equal recording.recordable, RecordingStudioTermsAndConditions.current_published_for
+  end
+
   test "trashing and restoring the live document clears the request memory" do
     recording = publish_live("Trash")
     assert RecordingStudioTermsAndConditions.requires_acceptance?(@actor)

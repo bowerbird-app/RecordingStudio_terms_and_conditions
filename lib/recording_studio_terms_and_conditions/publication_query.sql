@@ -9,6 +9,7 @@ INNER JOIN %{recordings} root_recordings
   ON root_recordings.recordable_type = ?
  AND root_recordings.recordable_id = libraries.id
  AND root_recordings.parent_recording_id IS NULL
+ AND %{kept_root}
 LEFT JOIN LATERAL (
   SELECT terms_recordings.id AS recording_id,
          terms_recordings.recordable_id AS terms_id,
@@ -30,6 +31,7 @@ LEFT JOIN LATERAL (
   INNER JOIN %{publishables} publishables ON publishables.id = first_child.recordable_id
   WHERE terms_recordings.root_recording_id = root_recordings.id
     AND terms_recordings.recordable_type = ?
+    AND %{kept_terms}
     AND publishables.status = 'published'
     AND (publishables.unpublish_at IS NULL OR publishables.unpublish_at > ?)
 ) docs ON TRUE

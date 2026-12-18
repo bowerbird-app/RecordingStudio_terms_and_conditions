@@ -31,7 +31,9 @@ module RecordingStudioTermsAndConditions
           libraries: quote_table(Library.table_name),
           terms: quote_table(Terms.table_name),
           publishables: quote_table(RecordingStudioPublishable::Publishable.table_name),
-          kept: RecordingStudio.kept_sql("child")
+          kept: RecordingStudio.kept_sql("child"),
+          kept_terms: RecordingStudio.kept_sql("terms_recordings"),
+          kept_root: RecordingStudio.kept_sql("root_recordings")
         )
       end
 
