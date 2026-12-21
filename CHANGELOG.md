@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Saved search and share fields stay on the Publishable snapshot across `Outline.release`. Terms Admin still hides Publishable quick actions on an outlined document.
+- The dummy app updates `action_text-trix` to 2.1.21 and `omniauth` to 2.4.3. The gem does not depend on those.
 
 ### Upgrade notes (0.32.0 → 0.33.0)
 - No Terms migration. Pin `0.33.0`.
