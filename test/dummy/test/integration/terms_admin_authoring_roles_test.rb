@@ -8,6 +8,7 @@ class TermsAdminAuthoringRolesTest < ActionDispatch::IntegrationTest
   AUTHORING_WRITES = %i[
     terms_add_section terms_edit_section terms_move_section terms_remove_section
     terms_add_clause terms_edit_clause terms_move_clause terms_remove_clause terms_release
+    terms_update_publishing
   ].freeze
 
   setup do
@@ -178,6 +179,7 @@ class TermsAdminAuthoringRolesTest < ActionDispatch::IntegrationTest
     when :terms_move_clause then { terms_id: @terms_id, clause_id: @extra_clause_id, to_index: 0 }
     when :terms_remove_clause then { terms_id: @terms_id, clause_id: @extra_clause_id }
     when :terms_release then { terms_id: @terms_id }
+    when :terms_update_publishing then { terms_id: @terms_id, seo_title: "Search title" }
     end
   end
 

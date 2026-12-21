@@ -16,6 +16,14 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.32.0 to 0.33.0
+
+No Terms schema change. Pin `0.33.0`.
+
+Terms and Privacy Policy now keep Publishable search fields on. Published `/terms/:uuid/:slug` and `/privacy/:uuid/:slug` pages render those tags when they are set. Saved search and share values stay across `Outline.release`. Terms Admin still hides Publishable quick actions on an outlined document.
+
+Operations API and MCP add `terms_update_publishing`. List it on AdminRoot and Terms for `api: :operations`. Do not list it on the public API. The action writes `seo_title`, `seo_description`, `canonical_url`, `meta_robots`, `social_title`, `social_description`, and `social_image_attachment_recording_id`. Leave a field out to keep it. An empty value clears it. It does not change status, slug, or the release. `terms_documents` on operations now returns those fields. Public clickwrap payloads stay as they are. Writing needs Accessible `:admin` on the admin root.
+
 ## Upgrade from 0.31.0 to 0.32.0
 
 No Terms schema change. Pin `0.32.0`.

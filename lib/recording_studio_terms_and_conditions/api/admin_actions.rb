@@ -74,7 +74,11 @@ module RecordingStudioTermsAndConditions
                                      }),
           terms_release: entry(:post, Release, "Release terms document", "Release the current outline.", role: :view, fields: {
                                  title: string_field("Title stored on the released version", required: false)
-                               }, description: release_description)
+                               }, description: release_description),
+          terms_update_publishing: entry(:post, UpdatePublishing, "Update terms publishing",
+                                         "Update search and share fields.",
+                                         role: :view, description: update_publishing_description,
+                                         fields: publishing_fields)
         }.freeze
       end
       # rubocop:enable Layout/LineLength, Metrics/AbcSize, Metrics/MethodLength
@@ -92,6 +96,20 @@ module RecordingStudioTermsAndConditions
           title: string_field("Document title"),
           body: string_field("Document body. Only when the document has no outline.", required: false)
         }
+      end
+
+      PUBLISHING_FIELD_COPY = {
+        seo_title: "Search title. Leave out to keep it. Empty clears it.",
+        seo_description: "Search description. Leave out to keep it. Empty clears it.",
+        canonical_url: "Preferred public URL. Leave out to keep it. Empty clears it.",
+        meta_robots: "Search robots value. Leave out to keep it. Empty clears it.",
+        social_title: "Share title. Leave out to keep it. Empty clears it.",
+        social_description: "Share description. Leave out to keep it. Empty clears it.",
+        social_image_attachment_recording_id: "Share image id. Leave out to keep it. Empty clears it."
+      }.freeze
+
+      def publishing_fields
+        PUBLISHING_FIELD_COPY.transform_values { |description| string_field(description, required: false) }
       end
 
       def documents_description
@@ -181,6 +199,12 @@ module RecordingStudioTermsAndConditions
           "People who already agreed must agree again. Refuses when nothing has changed, " \
           "or when a section has no clauses. Pass terms_id. Title is optional. " \
           "The document must already exist, with sections and clauses ready."
+      end
+
+      def update_publishing_description
+        "Updates search and share fields on a Terms or Privacy Policy document. Needs an admin. " \
+          "Pass terms_id. Leave a field out to keep the current value. An empty value clears it. " \
+          "This does not release the outline, change the public URL, or publish the document."
       end
 
       def entry(verb, handler, title, summary, role: :view, fields: {}, description: nil, include_terms_id: true) # rubocop:disable Metrics/ParameterLists
