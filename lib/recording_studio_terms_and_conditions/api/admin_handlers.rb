@@ -24,6 +24,16 @@ module RecordingStudioTermsAndConditions
     module AdminPayload
       module_function
 
+      PUBLISHING_ATTRIBUTES = %i[
+        seo_title
+        seo_description
+        canonical_url
+        meta_robots
+        social_title
+        social_description
+        social_image_attachment_recording_id
+      ].freeze
+
       def document(recording)
         {
           id: recording.id.to_s,
@@ -32,7 +42,17 @@ module RecordingStudioTermsAndConditions
           live: Outline.live?(recording),
           version_id: recording.recordable_id.to_s,
           unreleased_changes: Outline.unreleased?(recording)
-        }
+        }.merge(publishing(recording))
+      end
+
+      def publishing(recording)
+        publishable = recording.try(:current_publishable)
+        PUBLISHING_ATTRIBUTES.index_with do |name|
+          value = publishable&.public_send(name)
+          next value.to_s if name == :social_image_attachment_recording_id && value.present?
+
+          value
+        end
       end
 
       def outline(recording)
@@ -317,6 +337,38 @@ module RecordingStudioTermsAndConditions
           title: context.params[:title],
           body: context.params[:body].nil? ? recording.recordable.body : context.params[:body]
         )
+      end
+    end
+
+    class UpdatePublishing < OutlineAction
+      def self.call(context)
+        AdminGate.authorize!(context, :admin)
+        recording = terms!(context)
+        write_publishing(recording, context)
+        { document: AdminPayload.document(recording.reload) }
+      end
+
+      def self.write_publishing(recording, context)
+        result = RecordingStudioPublishable::Services::Publishables::Update.call(
+          parent_recording: recording,
+          attributes: publishing_attributes(context),
+          actor: actor(context)
+        )
+        return if result.success?
+
+        raise RecordingStudioApi::InvalidActionInputError, publishing_error(result)
+      end
+
+      def self.publishing_attributes(context)
+        AdminPayload::PUBLISHING_ATTRIBUTES.each_with_object({}) do |name, attributes|
+          next unless context.params.key?(name)
+
+          attributes[name] = context.params[name]
+        end
+      end
+
+      def self.publishing_error(result)
+        result.error.respond_to?(:message) ? result.error.message : result.error.to_s
       end
     end
   end

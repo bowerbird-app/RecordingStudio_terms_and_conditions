@@ -36,6 +36,37 @@ class PublishedTermsTest < ActionDispatch::IntegrationTest
     refute_select "a", text: "Sign out"
   end
 
+  test "published terms render Publishable search and share tags" do
+    workspace = Workspace.create!(name: "Seo #{SecureRandom.hex(4)}")
+    root = RecordingStudio.create_root_recording!(workspace, actor: recording_write_actor)
+    recording = record_terms(root, title: "Studio Terms", body: "Be kind. Don't be a jerk.")
+    publish_terms!(recording, slug: "seo-terms-#{SecureRandom.hex(4)}")
+    RecordingStudioPublishable::Services::Publishables::Update.call(
+      parent_recording: recording,
+      attributes: {
+        seo_title: "Booth rules for search",
+        seo_description: "Read the studio terms before you book.",
+        canonical_url: "https://example.test/terms",
+        meta_robots: "index,follow",
+        social_title: "Booth rules to share",
+        social_description: "The studio terms people agree to."
+      },
+      actor: recording_write_actor
+    ).value!
+    publishable = recording.reload.publishable_child_recording
+
+    get "/terms/#{publishable.id}/#{publishable.recordable.slug}"
+
+    assert_response :success
+    assert_select "title", text: "Booth rules for search"
+    assert_select "meta[name=description][content=?]", "Read the studio terms before you book."
+    assert_select "link[rel=canonical][href=?]", "https://example.test/terms"
+    assert_select "meta[name=robots][content=?]", "index,follow"
+    assert_select "meta[property='og:title'][content=?]", "Booth rules to share"
+    assert_select "meta[property='og:description'][content=?]", "The studio terms people agree to."
+    assert_select "meta[name='twitter:title'][content=?]", "Booth rules to share"
+  end
+
   test "draft terms are not on the public path" do
     workspace = Workspace.create!(name: "Draft #{SecureRandom.hex(4)}")
     root = RecordingStudio.create_root_recording!(workspace, actor: recording_write_actor)

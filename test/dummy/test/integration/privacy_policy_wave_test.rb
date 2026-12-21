@@ -293,6 +293,38 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     refute_includes privacy.recordable.published_url, "/terms/"
   end
 
+  test "published privacy policy renders Publishable search and share tags" do
+    privacy = record_terms(
+      @root,
+      title: "Studio Privacy",
+      body: "We keep receipts.",
+      kind: RecordingStudioTermsAndConditions::Terms::KIND_PRIVACY
+    )
+    publish_terms!(privacy, slug: "seo-privacy-#{SecureRandom.hex(4)}")
+    RecordingStudioPublishable::Services::Publishables::Update.call(
+      parent_recording: privacy,
+      attributes: {
+        seo_title: "Privacy for search",
+        seo_description: "How the studio handles private notes.",
+        canonical_url: "https://example.test/privacy",
+        social_title: "Privacy to share",
+        social_description: "The published privacy policy."
+      },
+      actor: recording_write_actor
+    ).value!
+    publishable = privacy.reload.publishable_child_recording
+
+    get "/privacy/#{publishable.id}/#{publishable.recordable.slug}"
+
+    assert_response :success
+    assert_select "title", text: "Privacy for search"
+    assert_select "meta[name=description][content=?]", "How the studio handles private notes."
+    assert_select "link[rel=canonical][href=?]", "https://example.test/privacy"
+    assert_select "meta[property='og:title'][content=?]", "Privacy to share"
+    assert_select "meta[property='og:description'][content=?]", "The published privacy policy."
+    assert_select "meta[name='twitter:title'][content=?]", "Privacy to share"
+  end
+
   test "agree helper links the published privacy policy outside the agreement sentence" do
     terms = record_terms(@root, title: "Studio Terms", body: "Be kind.")
     publish_terms!(terms, slug: "helper-terms-#{SecureRandom.hex(4)}")

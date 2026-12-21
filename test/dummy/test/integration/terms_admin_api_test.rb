@@ -107,6 +107,8 @@ class TermsAdminApiTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity, response.body
     refute_includes RecordingStudioTermsAndConditions::McpCopy.tool_names(api: :public), "terms_documents"
     refute_includes RecordingStudioTermsAndConditions::McpCopy.tool_names(api: :public), "terms_release"
+    refute_includes RecordingStudioTermsAndConditions::McpCopy.tool_names(api: :public), "terms_update_publishing"
+    assert_includes RecordingStudioTermsAndConditions::McpCopy.tool_names(api: :operations), "terms_update_publishing"
   end
 
   test "authoring reads and writes require admin. documents stay on view" do
@@ -115,6 +117,7 @@ class TermsAdminApiTest < ActionDispatch::IntegrationTest
     assert_equal :view, RecordingStudioApi.capability_action(:terms_create, api: :operations).required_role
     assert_equal :view, RecordingStudioApi.capability_action(:terms_update, api: :operations).required_role
     assert_equal :view, RecordingStudioApi.capability_action(:terms_release, api: :operations).required_role
+    assert_equal :view, RecordingStudioApi.capability_action(:terms_update_publishing, api: :operations).required_role
     assert_equal :view, RecordingStudioApi.capability_action(:terms_edit_clause, api: :operations).required_role
     assert_includes RecordingStudioApi.capability_action(:terms_outline, api: :operations).openapi.fetch(:description),
                     "Needs an admin."
@@ -124,7 +127,10 @@ class TermsAdminApiTest < ActionDispatch::IntegrationTest
                     "Needs an admin."
     assert_includes RecordingStudioApi.capability_action(:terms_release, api: :operations).openapi.fetch(:description),
                     "Needs an admin."
+    assert_includes RecordingStudioApi.capability_action(:terms_update_publishing, api: :operations).openapi.fetch(:description),
+                    "Needs an admin."
     refute RecordingStudioApi.capability_action(:terms_outline, api: :public)
+    refute RecordingStudioApi.capability_action(:terms_update_publishing, api: :public)
     refute RecordingStudioApi.capability_action(:terms_accept, api: :operations)
     refute RecordingStudioApi.capability_action(:terms_accept, api: :public)
   end

@@ -70,7 +70,8 @@ class McpCopyTest < Minitest::Test
       terms_edit_clause: "Edit terms clause",
       terms_move_clause: "Move terms clause",
       terms_remove_clause: "Remove terms clause",
-      terms_release: "Release terms document"
+      terms_release: "Release terms document",
+      terms_update_publishing: "Update terms publishing"
     }
     specs = RecordingStudioTermsAndConditions::Api::ACTIONS.merge(
       RecordingStudioTermsAndConditions::Api::AdminActions.definitions

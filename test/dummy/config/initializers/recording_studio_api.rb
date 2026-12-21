@@ -75,6 +75,7 @@ RecordingStudioApi.register_recordable_type_api(
     terms_move_clause
     terms_remove_clause
     terms_release
+    terms_update_publishing
   ],
   auto_capability_actions: false
 )
@@ -100,6 +101,7 @@ RecordingStudioApi.register_recordable_type_api(
     terms_move_clause
     terms_remove_clause
     terms_release
+    terms_update_publishing
   ],
   auto_capability_actions: false
 )

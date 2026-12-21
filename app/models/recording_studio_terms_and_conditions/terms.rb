@@ -41,7 +41,7 @@ module RecordingStudioTermsAndConditions
         public_layout: "recording_studio/default_layout",
         path: "/terms/:uuid/:slug",
         schedule: true,
-        seo: false
+        seo: true
       )
     end
 

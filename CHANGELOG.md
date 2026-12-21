@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-21
+
+### Added
+- Terms and Privacy Policy opt into Publishable search fields (`seo: true`). Published `/terms/:uuid/:slug` and `/privacy/:uuid/:slug` pages render the search and share tags when those values are set.
+- Operations API and MCP action `terms_update_publishing` writes Publishable search and share fields: `seo_title`, `seo_description`, `canonical_url`, `meta_robots`, `social_title`, `social_description`, and `social_image_attachment_recording_id`. Leave a field out to keep it. An empty value clears it. Status, slug, and schedule stay on `terms_release` and Publishable. The public API does not register this action.
+- Operations `terms_documents` (and the other operations document payloads) include those search and share fields. Public clickwrap payloads stay title, kind, and body.
+
+### Changed
+- Saved search and share fields stay on the Publishable snapshot across `Outline.release`. Terms Admin still hides Publishable quick actions on an outlined document.
+
+### Upgrade notes (0.32.0 → 0.33.0)
+- No Terms migration. Pin `0.33.0`.
+- List `terms_update_publishing` on AdminRoot and Terms for `api: :operations`. Do not list it on the public API. MCP hosts include it through `McpCopy.tool_names(api: :operations)`.
+- Grant ops clients Accessible `:admin` on the admin root to write search and share fields. `terms_documents` still needs view and now returns the current values.
+
 ## [0.32.0] - 2026-12-18
 
 ### Changed
@@ -986,7 +1001,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.29.0...v0.30.0
