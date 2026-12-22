@@ -38,6 +38,13 @@ en:
       flashes:
         no_live_terms: "There are no live terms to agree to."
         not_live: "Those terms aren't live. Refresh and agree to the current ones."
+      notifications:
+        reacceptance:
+          label: "Terms update"
+          description: "When published terms change and you need to agree again."
+          title: "Terms and conditions have been updated"
+          body: "Review the new terms and agree to continue."
+          trigger: "A new terms and conditions version is published"
       errors:
         not_live: "Only live terms can be accepted."
         must_agree: "Tick the box if you agree."

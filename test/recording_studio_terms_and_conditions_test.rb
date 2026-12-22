@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.33.0", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.34.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -748,6 +748,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes readme, "TermsAndConditions.to"
     assert_includes readme, "published.recording_studio_terms_and_conditions"
     assert_includes readme, "reaccepting_actors_for"
+    assert_includes readme, "terms_reacceptance"
     assert_includes readme, "Rails.error.report"
     assert_includes readme, "no foreign key to users"
     assert_includes readme, "host's N+1"
@@ -1089,9 +1090,13 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.34.0]"
+    assert_includes changelog, "Upgrade notes (0.33.0 → 0.34.0)"
+    assert_includes changelog, "terms_reacceptance"
+    assert_includes changelog, "compare/v0.34.0...HEAD"
+    assert_includes changelog, "compare/v0.33.0...v0.34.0"
     assert_includes changelog, "## [0.33.0]"
     assert_includes changelog, "Upgrade notes (0.32.0 → 0.33.0)"
-    assert_includes changelog, "compare/v0.33.0...HEAD"
     assert_includes changelog, "compare/v0.32.0...v0.33.0"
     assert_includes changelog, "## [0.32.0]"
     assert_includes changelog, "Upgrade notes (0.31.0 → 0.32.0)"
@@ -1164,6 +1169,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.33.0 to 0.34.0"
     assert_includes notes, "Upgrade from 0.32.0 to 0.33.0"
     assert_includes notes, "Upgrade from 0.31.0 to 0.32.0"
     assert_includes notes, "Upgrade from 0.30.0 to 0.31.0"
@@ -1185,6 +1191,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.33.0"
     assert_includes readme, "Upgrading from 0.32.0"
     assert_includes readme, "Upgrading from 0.31.0"
     assert_includes readme, "Upgrading from 0.30.0"
