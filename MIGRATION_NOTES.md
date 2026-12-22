@@ -16,6 +16,12 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.33.0 to 0.34.0
+
+No Terms schema change. Pin `0.34.0`.
+
+When Recording Studio Notifications is loaded, this gem registers `terms_reacceptance` and notifies people who agreed to an older Terms and Conditions version. The notice links to Agree. Hosts without Notifications boot as before. Hosts that already send this notice can drop that glue. `Published::EVENT`, `Published.subscribe`, and `reaccepting_actors_for` stay public. Acceptance, Agree, and the gate are unchanged.
+
 ## Upgrade from 0.32.0 to 0.33.0
 
 No Terms schema change. Pin `0.33.0`.

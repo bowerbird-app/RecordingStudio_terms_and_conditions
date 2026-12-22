@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-22
+
+### Added
+- When Recording Studio Notifications is loaded, this gem registers one user notification, `terms_reacceptance`. Publishing a new clickwrap Terms and Conditions version notifies each person who agreed to an older version and has not agreed to the new one. The notice title is "Terms and conditions have been updated". It links to the Agree screen. Delivery uses `notify_fan_out` and one idempotency key per Terms version (`terms_reacceptance:<terms_id>`).
+- The gem does not depend on Recording Studio Notifications. Hosts without that gem boot as before.
+
+### Upgrade notes (0.33.0 → 0.34.0)
+- No Terms migration. Pin `0.34.0`.
+- Hosts that already load Recording Studio Notifications can drop custom Terms notification glue. The type key is `terms_reacceptance`. Keep Notifications installed and migrated if you want the notice.
+- `Published::EVENT`, `Published.subscribe`, and `reaccepting_actors_for` stay public and unchanged. A Privacy Policy publish, a first Terms publish, a draft edit, and `accept!` send no `terms_reacceptance` notice.
+- Acceptance, the Agree screen, and the gate are unchanged.
+
 ## [0.33.0] - 2026-12-21
 
 ### Added
@@ -1002,7 +1014,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.30.0...v0.31.0

@@ -38,6 +38,13 @@ fr:
       flashes:
         no_live_terms: "Il n’y a pas de conditions en vigueur à accepter."
         not_live: "Ces conditions ne sont pas en vigueur. Actualisez et acceptez la version actuelle."
+      notifications:
+        reacceptance:
+          label: "Mise à jour des conditions"
+          description: "Quand les conditions publiées changent et que vous devez accepter à nouveau."
+          title: "Les conditions générales ont été mises à jour"
+          body: "Relisez les nouvelles conditions et acceptez-les pour continuer."
+          trigger: "Une nouvelle version des conditions générales est publiée"
       errors:
         not_live: "Seules les conditions en vigueur peuvent être acceptées."
         must_agree: "Cochez la case si vous acceptez."

@@ -51,6 +51,18 @@ class LocalesTest < Minitest::Test
     end
   end
 
+  def test_terms_reacceptance_notification_copy
+    I18n.with_locale(:en) do
+      assert_equal "Terms update", Copy.t("notifications.reacceptance.label")
+      assert_equal "When published terms change and you need to agree again.",
+                   Copy.t("notifications.reacceptance.description")
+      assert_equal "Terms and conditions have been updated", Copy.t("notifications.reacceptance.title")
+      assert_equal "Review the new terms and agree to continue.", Copy.t("notifications.reacceptance.body")
+      assert_equal "A new terms and conditions version is published",
+                   Copy.t("notifications.reacceptance.trigger")
+    end
+  end
+
   def test_admin_gate_forbidden_uses_the_english_default
     english = RecordingStudioTermsAndConditions::Api::AdminGate::FORBIDDEN
 
