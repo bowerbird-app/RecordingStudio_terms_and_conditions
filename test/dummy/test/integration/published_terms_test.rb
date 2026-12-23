@@ -65,6 +65,34 @@ class PublishedTermsTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:title'][content=?]", "Booth rules to share"
     assert_select "meta[property='og:description'][content=?]", "The studio terms people agree to."
     assert_select "meta[name='twitter:title'][content=?]", "Booth rules to share"
+    assert_unique_publishable_head_tags
+  end
+
+  test "published terms emit a canonical URL on the /terms path" do
+    workspace = Workspace.create!(name: "Canonical #{SecureRandom.hex(4)}")
+    root = RecordingStudio.create_root_recording!(workspace, actor: recording_write_actor)
+    recording = record_terms(root, title: "Studio Terms", body: "Be kind. Don't be a jerk.")
+    publish_terms!(recording, slug: "canonical-terms-#{SecureRandom.hex(4)}")
+    RecordingStudioPublishable::Services::Publishables::Update.call(
+      parent_recording: recording,
+      attributes: {
+        seo_description: "Read the studio terms before you book.",
+        meta_robots: "index,follow"
+      },
+      actor: recording_write_actor
+    ).value!
+    publishable = recording.reload.publishable_child_recording
+    path = "/terms/#{publishable.id}/#{publishable.recordable.slug}"
+
+    get path
+
+    assert_response :success
+    assert_select "link[rel=canonical][href=?]", "#{request.base_url}#{path}"
+    assert_select "meta[name=description][content=?]", "Read the studio terms before you book."
+    assert_select "meta[name=robots][content=?]", "index,follow"
+    assert_select "meta[property='og:url'][content=?]", "#{request.base_url}#{path}"
+    refute_select "link[rel=canonical][href*='/privacy/']"
+    assert_unique_publishable_head_tags
   end
 
   test "draft terms are not on the public path" do
@@ -78,5 +106,18 @@ class PublishedTermsTest < ActionDispatch::IntegrationTest
     get "/terms/#{publishable.id}/#{slug}"
 
     assert_response :not_found
+  end
+
+  private
+
+  def assert_unique_publishable_head_tags
+    assert_select "link[rel=canonical]", count: 1
+    assert_select "meta[name=description]", count: 1
+    assert_select "meta[name=robots]", count: 1
+    assert_select "meta[property='og:title']", count: 1
+    assert_select "meta[property='og:description']", count: 1
+    assert_select "meta[property='og:type']", count: 1
+    assert_select "meta[property='og:url']", count: 1
+    assert_select "meta[property='og:site_name']", count: 1
   end
 end

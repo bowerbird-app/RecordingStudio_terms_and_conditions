@@ -39,6 +39,7 @@ module RecordingStudioTermsAndConditions
       documents_to_accept.each do |terms|
         RecordingStudioTermsAndConditions.accept!(current_actor, terms, continue_notice_provenance)
       end
+      drop_consumed_return_to
       redirect_to next_path_after_acceptance
     rescue RecordingStudioTermsAndConditions::NotLive
       reject_agreement(Copy.t("flashes.not_live"))
@@ -61,6 +62,25 @@ module RecordingStudioTermsAndConditions
 
     def next_path_after_acceptance
       @return_to.presence || main_app.root_path
+    end
+
+    # Flatpack copies a leftover safe return_to onto the next same-origin redirect.
+    # Continue already applied or rejected that value.
+    def drop_consumed_return_to
+      consumed_return_to_hashes.each do |hash|
+        hash.delete("return_to")
+        hash.delete(:return_to)
+      end
+    end
+
+    def consumed_return_to_hashes
+      [
+        request.request_parameters,
+        request.query_parameters,
+        request.parameters,
+        request.env["rack.request.form_hash"],
+        request.env["rack.request.query_hash"]
+      ].grep(Hash)
     end
 
     def safe_return_path(location)

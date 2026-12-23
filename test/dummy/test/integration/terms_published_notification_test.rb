@@ -246,7 +246,13 @@ class TermsPublishedNotificationTest < ActiveSupport::TestCase
     with_error_reports(reports) do
       recordings = RecordingStudio::Recording.singleton_class
       original = recordings.instance_method(:find_by)
-      recordings.define_method(:find_by) { |*| raise ActiveRecord::StatementInvalid, "lookup boom" }
+      recordings.define_method(:find_by) do |*args, **kwargs, &block|
+        if caller.any? { |line| line.include?("recording_studio_terms_and_conditions/published.rb") }
+          raise ActiveRecord::StatementInvalid, "lookup boom"
+        end
+
+        original.bind_call(self, *args, **kwargs, &block)
+      end
       ActiveSupport::Notifications.instrument(
         "published.recording_studio_publishable",
         recordable_type: RecordingStudioTermsAndConditions::Published::TERMS_TYPE,

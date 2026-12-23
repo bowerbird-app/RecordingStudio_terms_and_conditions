@@ -42,7 +42,8 @@ Then open `/users/sign_in`, continue with email, and sign in with:
 - `/admin` - Recording Studio Admin home. The home Admin button switches to the Admin root first, then opens the Terms hub
 - `/admin/sections/terms` - Terms hub. Actions are the live pages plus Edit Terms and Edit Privacy Policy
 - `/recording_studio_terms_and_conditions/admin/terms` - redirects to `/admin/screens/recording_studio_terms`. Show, edit, and new stay on the engine. Switch to the Admin root first.
-- `/terms/:uuid/:slug` - public published Terms
+- `/terms/:uuid/:slug` - public published Terms, with canonical, description, robots, and Open Graph tags
+- `/privacy/:uuid/:slug` - public published Privacy Policy, with the same tags on the `/privacy/` URL
 - `/recordings/:id/publishable/preview` - signed-in Preview of draft or scheduled Terms
 - `/recording_studio` - redirects to `/` while the mounted Recording Studio engine stays available under that prefix for non-root routes
 - `/users/sign_in` - Users Auth sign-in (email, then password)

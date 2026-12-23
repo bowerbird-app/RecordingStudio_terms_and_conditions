@@ -26,7 +26,7 @@ This addon ships the **data shape, domain helpers, clickwrap Agree screen, embed
 - **Signup pieces** the host wires: partial `recording_studio_terms_and_conditions/signup_notice` and callable `SignupRegistration`. The partial renders `recording_studio_terms_continue_notice` only when live documents exist. `call(user:, method:)` `accept!`s each pending live version with `{ "source" => "signup", "method" => method }` for `:password`, `:oauth`, and `:otp`. The dummy appends the partial to `signup_notice_partials` and registers the callable with `after_registration`. On Users >= 0.37.0, Terms hooks `config.after_auth_path` so sign-in and sign-up land on Agree while Terms are pending. Set `config.users_after_auth_path = false` to wire that yourself
 - **Who agreed** lists acceptance rows. `config.actor_name_search` is an optional callable the host uses to match names and email. The dummy searches the user and profile tables
 - **Admin** create/edit Terms or Privacy Policy (Type select; New blocked when that kind already exists). A document opens on four PageNav views: Current, Edit, Unreleased changes, and Agreement history. Publishable `QuickActions` stay on Current when the document has no outline. SoleLive is per kind
-- **Public Terms URL** at `/terms/:uuid/:slug` and **Privacy Policy** at `/privacy/:uuid/:slug` via Publishable. Search and share tags render when those fields are set
+- **Public Terms URL** at `/terms/:uuid/:slug` and **Privacy Policy** at `/privacy/:uuid/:slug` via Publishable. Those pages emit a canonical URL, meta description, robots, and Open Graph tags. Preview is `noindex,nofollow`.
 - **FlatPack** UI component library for all views
 - **Dummy app** (`test/dummy/`) with a FlatPack sign-in screen, a home page on Recording Studio's default layout, mounted Recording Studio routes, and FlatPack's built-in rounded theme
 
@@ -199,6 +199,10 @@ Do not translate stored Terms bodies or version titles. Those are data. Buttons,
 Add [Recording Studio Internationalization](https://github.com/bowerbird-app/RecordingStudio_Internationalization) on the host when you want a language selector. This gem does not declare the host's languages.
 
 Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English. The document kind name on those screens follows `kinds.terms` and `kinds.privacy`. Drafts, editing, release, per-document agreement history (who-agreed show), and the people page need Accessible `:admin` on the admin root. The Terms listing and the Admin hub Who agreed screen (`/admin/screens/recording_studio_terms_acceptances`) stay on `:view`: view users still see who agreed, with emails and dates. A role refusal is `You're not allowed to do this action` (`errors.not_allowed`).
+
+## Upgrading from 0.35.0
+
+Bump to **0.36.0**. No Terms schema change. Public Terms and Privacy pages emit canonical, description, robots, and Open Graph tags when Publishable `1.15` or newer is loaded. Preview stays `noindex,nofollow`. Hosts on older Publishable keep the previous layout tags. Hosts that load Publishable `1.15` need that gem's `first_published_at` column on publishables. Continue still falls back to home when `return_to` is missing, unsafe, or the Agree path, and drops that consumed `return_to` after Agree. Acceptance, Agree, and the gate are unchanged.
 
 ## Upgrading from 0.34.0
 
@@ -615,9 +619,9 @@ See the [FlatPack README](https://github.com/bowerbird-app/flatpack) for full do
 | Admin           | gemspec `>= 2.25.0`, `< 3.0`; dummy GitHub tag `v2.25.0` |
 | Trashable       | dummy GitHub tag `v1.3.0` (`require: false`; `Recording.kept`) |
 | Users           | dummy GitHub tag `v0.47.5` only. Not a gemspec dependency |
-| Publishable     | gemspec `>= 1.0.0`, `< 2.0`; dummy GitHub tag `v1.5.0` |
+| Publishable     | gemspec `>= 1.0.0`, `< 2.0`; dummy GitHub tag `v1.15.1` |
 | Attachable      | dummy GitHub tag `v0.34.0` (Users Profile needs it) |
-| API             | not a gemspec dependency; GitHub tag `v1.21.2` (Publishable 1.5 and Attachable 0.34 require it) |
+| API             | not a gemspec dependency; GitHub tag `v1.21.2` (Publishable 1.15 and Attachable 0.34 require it) |
 | Root Switchable | dummy GitHub tag `v0.17.0` |
 | Cache           | dummy GitHub tag `v0.8.0` (Users / Root Switchable rate limits) |
 | Logs            | dummy GitHub tag `v0.9.0` (API 1.21 requires it; not in this gemspec) |

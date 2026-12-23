@@ -323,6 +323,47 @@ class PrivacyPolicyWaveTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:title'][content=?]", "Privacy to share"
     assert_select "meta[property='og:description'][content=?]", "The published privacy policy."
     assert_select "meta[name='twitter:title'][content=?]", "Privacy to share"
+    assert_select "link[rel=canonical]", count: 1
+    assert_select "meta[name=description]", count: 1
+    assert_select "meta[property='og:title']", count: 1
+    assert_select "meta[property='og:description']", count: 1
+    assert_select "meta[property='og:url']", count: 1
+  end
+
+  test "published privacy policy emits a canonical URL on the /privacy path" do
+    privacy = record_terms(
+      @root,
+      title: "Studio Privacy",
+      body: "We keep receipts.",
+      kind: RecordingStudioTermsAndConditions::Terms::KIND_PRIVACY
+    )
+    publish_terms!(privacy, slug: "canonical-privacy-#{SecureRandom.hex(4)}")
+    RecordingStudioPublishable::Services::Publishables::Update.call(
+      parent_recording: privacy,
+      attributes: {
+        seo_description: "How the studio handles private notes.",
+        meta_robots: "index,follow"
+      },
+      actor: recording_write_actor
+    ).value!
+    publishable = privacy.reload.publishable_child_recording
+    path = "/privacy/#{publishable.id}/#{publishable.recordable.slug}"
+
+    get path
+
+    assert_response :success
+    assert_select "link[rel=canonical][href=?]", "#{request.base_url}#{path}"
+    assert_select "meta[name=description][content=?]", "How the studio handles private notes."
+    assert_select "meta[name=robots][content=?]", "index,follow"
+    assert_select "meta[property='og:url'][content=?]", "#{request.base_url}#{path}"
+    refute_select "link[rel=canonical][href*='/terms/']"
+    assert_select "link[rel=canonical]", count: 1
+    assert_select "meta[name=description]", count: 1
+    assert_select "meta[name=robots]", count: 1
+    assert_select "meta[property='og:title']", count: 1
+    assert_select "meta[property='og:description']", count: 1
+    assert_select "meta[property='og:type']", count: 1
+    assert_select "meta[property='og:url']", count: 1
   end
 
   test "agree helper links the published privacy policy outside the agreement sentence" do

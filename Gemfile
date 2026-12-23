@@ -10,7 +10,7 @@ gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.33"
 gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"
 gem "recording_studio_accessible", "~> 0.64", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.64.0"
 gem "recording_studio_admin", "~> 2.25", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.0"
-# Publishable 1.5 and Attachable 0.34 depend on API. Not a gemspec dependency of this gem.
+# Publishable 1.15 and Attachable 0.34 depend on API. Not a gemspec dependency of this gem.
 gem "recording_studio_api", "~> 1.21", github: "bowerbird-app/RecordingStudio_api", tag: "v1.21.2"
 gem "recording_studio_attachable", "~> 0.34", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.34.0"
 gem "recording_studio_cache", "~> 0.8", github: "bowerbird-app/RecordingStudio_cache", tag: "v0.8.0"
@@ -19,7 +19,7 @@ gem "recording_studio_icons", "~> 0.5", github: "bowerbird-app/RecordingStudio_i
 gem "recording_studio_logs", "~> 0.9", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"
 gem "recording_studio_metrics", "~> 0.10", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.10.0"
 gem "recording_studio_moveable", "~> 6.1", github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.1.0"
-gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"
+gem "recording_studio_publishable", "~> 1.15", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.15.1"
 gem "recording_studio_trashable", "~> 1.3", github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.3.0",
                                             require: false
 

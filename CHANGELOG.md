@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-23
+
+### Changed
+- Public `/terms/:uuid/:slug` and `/privacy/:uuid/:slug` pages write Publishable search and share tags from the page itself. Canonical URLs use `/terms/` or `/privacy/` to match the document. Preview stays `noindex,nofollow`. The dummy pins Recording Studio Publishable `v1.15.1`. Flatpack stays on `v0.2.33`. Notifications stay on `v0.32.1`. Users stay on `v0.47.5`. Accessible stays on `v0.64.0`.
+- Continue still sends people home when `return_to` is missing, unsafe, or the Agree path. After Flatpack `v0.2.33`, Continue drops that consumed `return_to` so the next redirect stays on the chosen page.
+
+### Upgrade notes (0.35.0 → 0.36.0)
+- No Terms migration. Pin `0.36.0`.
+- Public Terms and Privacy pages emit canonical, description, robots, and Open Graph tags when Publishable `1.15` or newer is loaded. Older Publishable keeps the previous layout tags. Preview stays `noindex,nofollow`.
+- Hosts that load Publishable `1.15` need that gem's `first_published_at` column on publishables. This gem does not ship that migration.
+- Continue still falls back to home when `return_to` is missing, unsafe, or the Agree path. After a successful Agree, Continue drops that consumed `return_to` so FlatPack `0.2.33` does not keep it on the next redirect.
+- Acceptance, Agree, and the gate are unchanged.
+
 ## [0.35.0] - 2026-12-23
 
 ### Changed
@@ -1025,7 +1038,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.35.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.32.0...v0.33.0

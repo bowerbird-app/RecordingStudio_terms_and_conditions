@@ -6,6 +6,10 @@
   <% content_for :layout_heading, "1" %>
 <% end %>
 
+<% content_for :head do %>
+  <%= terms_published_head_tags %>
+<% end %>
+
 <% preview_badge = respond_to?(:publishable_preview_badge) ? publishable_preview_badge : nil %>
 <%= render "recording_studio_terms_and_conditions/published_terms/document",
            terms: @terms,

@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.35.0", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.36.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -60,8 +60,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes root_gemfile, 'gem "recording_studio_accessible", "~> 0.64", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.64.0"'
     assert_includes gemfile, 'gem "recording_studio_attachable", "~> 0.34", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.34.0"'
     assert_includes root_gemfile, 'gem "recording_studio_attachable", "~> 0.34", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.34.0"'
-    assert_includes gemfile, 'gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"'
-    assert_includes root_gemfile, 'gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"'
+    assert_includes gemfile, 'gem "recording_studio_publishable", "~> 1.15", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.15.1"'
+    assert_includes root_gemfile, 'gem "recording_studio_publishable", "~> 1.15", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.15.1"'
     assert_includes gemfile, 'gem "recording_studio_broadcasts", "~> 0.7", github: "bowerbird-app/RecordingStudio_broadcasts", tag: "v0.7.0"'
     assert_includes gemfile, 'gem "recording_studio_admin", "~> 2.25", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.0"'
     assert_includes root_gemfile, 'gem "recording_studio_admin", "~> 2.25", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.0"'
@@ -340,7 +340,10 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes layout, "url: back_url"
     refute_includes layout, "url: anchor_url"
     refute_includes layout, "max-w-3xl"
-    assert_includes layout, "publishable_head_tags"
+    refute_includes layout, "publishable_head_tags"
+    assert_includes layout, "content_for(:document_title)"
+    assert_includes layout, "content_for(:og_title)"
+    assert_includes layout, "content_for(:og_url)"
     assert_includes layout, "skip_page_nav"
     assert_includes layout, "publishable_document_title"
     assert_includes layout, "page_nav_button_group"
@@ -476,6 +479,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes table_page, "def paginate_table"
     assert_includes table_page, "overflow: :last_page"
     date_helper = engine_source("app/helpers/recording_studio_terms_and_conditions/terms_date_helper.rb")
+    assert_includes application_helper, "include PublishedHeadTagsHelper"
     assert_includes application_helper, "include TermsDateHelper"
     assert_includes application_helper, "def terms_skip_page_nav"
     assert_includes application_helper, "skip_page_nav"
@@ -548,11 +552,14 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes admin_show, 'text: "Publish"'
     refute_includes admin_show, "Public page"
     assert_includes public_show, "publishable_preview_badge"
+    assert_includes public_show, "terms_published_head_tags"
+    assert_includes public_show, "content_for :head"
     assert_includes public_show, "@terms&.title.presence"
     assert_includes public_show, "layout_heading"
     assert_includes public_show, "heading: false"
     refute_includes public_show, '|| "Terms"'
     refute_includes public_show, "publishable_document_title"
+    refute_includes public_show, "seo_head_tags"
     assert_includes application_helper, "def terms_publishable_quick_actions"
     assert_includes application_helper, "EnsureChild"
     assert_includes controller, "RecordingStudioPublishable::ApplicationHelper"
@@ -1092,10 +1099,15 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.36.0]"
+    assert_includes changelog, "Upgrade notes (0.35.0 → 0.36.0)"
+    assert_includes changelog, "noindex,nofollow"
+    assert_includes changelog, "first_published_at"
+    assert_includes changelog, "compare/v0.36.0...HEAD"
+    assert_includes changelog, "compare/v0.35.0...v0.36.0"
     assert_includes changelog, "## [0.35.0]"
     assert_includes changelog, "Upgrade notes (0.34.0 → 0.35.0)"
     assert_includes changelog, "audience: :user"
-    assert_includes changelog, "compare/v0.35.0...HEAD"
     assert_includes changelog, "compare/v0.34.0...v0.35.0"
     assert_includes changelog, "## [0.34.0]"
     assert_includes changelog, "Upgrade notes (0.33.0 → 0.34.0)"
@@ -1175,6 +1187,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.35.0 to 0.36.0"
     assert_includes notes, "Upgrade from 0.34.0 to 0.35.0"
     assert_includes notes, "Upgrade from 0.33.0 to 0.34.0"
     assert_includes notes, "Upgrade from 0.32.0 to 0.33.0"
@@ -1198,6 +1211,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.35.0"
     assert_includes readme, "Upgrading from 0.34.0"
     assert_includes readme, "Upgrading from 0.33.0"
     assert_includes readme, "Upgrading from 0.32.0"

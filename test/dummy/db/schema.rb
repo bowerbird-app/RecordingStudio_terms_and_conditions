@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_010002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_010003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -411,7 +411,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_010002) do
     t.datetime "unpublish_at"
     t.datetime "updated_at", null: false
     t.uuid "social_image_attachment_recording_id"
+    t.datetime "first_published_at"
     t.index ["canonical_url"], name: "index_rs_publishables_on_canonical_url"
+    t.index ["first_published_at"], name: "index_rs_publishables_on_first_published_at"
     t.index ["slug"], name: "index_rs_publishables_on_slug"
     t.index ["social_image_attachment_recording_id"], name: "index_rs_publishables_on_social_image_attachment_recording_id"
     t.index ["status", "publish_at", "unpublish_at"], name: "index_rs_publishables_on_state_window"
