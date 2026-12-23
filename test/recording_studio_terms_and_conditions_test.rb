@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.35.0", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.36.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -1099,10 +1099,15 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.36.0]"
+    assert_includes changelog, "Upgrade notes (0.35.0 → 0.36.0)"
+    assert_includes changelog, "noindex,nofollow"
+    assert_includes changelog, "first_published_at"
+    assert_includes changelog, "compare/v0.36.0...HEAD"
+    assert_includes changelog, "compare/v0.35.0...v0.36.0"
     assert_includes changelog, "## [0.35.0]"
     assert_includes changelog, "Upgrade notes (0.34.0 → 0.35.0)"
     assert_includes changelog, "audience: :user"
-    assert_includes changelog, "compare/v0.35.0...HEAD"
     assert_includes changelog, "compare/v0.34.0...v0.35.0"
     assert_includes changelog, "## [0.34.0]"
     assert_includes changelog, "Upgrade notes (0.33.0 → 0.34.0)"
@@ -1182,6 +1187,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.35.0 to 0.36.0"
     assert_includes notes, "Upgrade from 0.34.0 to 0.35.0"
     assert_includes notes, "Upgrade from 0.33.0 to 0.34.0"
     assert_includes notes, "Upgrade from 0.32.0 to 0.33.0"
@@ -1205,6 +1211,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.35.0"
     assert_includes readme, "Upgrading from 0.34.0"
     assert_includes readme, "Upgrading from 0.33.0"
     assert_includes readme, "Upgrading from 0.32.0"

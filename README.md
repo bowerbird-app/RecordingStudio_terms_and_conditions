@@ -200,6 +200,10 @@ Add [Recording Studio Internationalization](https://github.com/bowerbird-app/Rec
 
 Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English. The document kind name on those screens follows `kinds.terms` and `kinds.privacy`. Drafts, editing, release, per-document agreement history (who-agreed show), and the people page need Accessible `:admin` on the admin root. The Terms listing and the Admin hub Who agreed screen (`/admin/screens/recording_studio_terms_acceptances`) stay on `:view`: view users still see who agreed, with emails and dates. A role refusal is `You're not allowed to do this action` (`errors.not_allowed`).
 
+## Upgrading from 0.35.0
+
+Bump to **0.36.0**. No Terms schema change. Public Terms and Privacy pages emit canonical, description, robots, and Open Graph tags when Publishable `1.15` or newer is loaded. Preview stays `noindex,nofollow`. Hosts on older Publishable keep the previous layout tags. Hosts that load Publishable `1.15` need that gem's `first_published_at` column on publishables. Continue still falls back to home when `return_to` is missing, unsafe, or the Agree path, and drops that consumed `return_to` after Agree. Acceptance, Agree, and the gate are unchanged.
+
 ## Upgrading from 0.34.0
 
 Bump to **0.35.0**. No Terms schema change. When Recording Studio Notifications is loaded, `terms_reacceptance` registers with that gem's key API and `audience: :user`. Hosts that load Notifications need `0.32.1` or newer and the Notifications translation-key migration. Hosts without Notifications need no change. Acceptance, Agree, and the gate are unchanged.

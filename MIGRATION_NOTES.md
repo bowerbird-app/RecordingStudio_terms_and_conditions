@@ -16,6 +16,14 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.35.0 to 0.36.0
+
+No Terms schema change. Pin `0.36.0`.
+
+Public `/terms/:uuid/:slug` and `/privacy/:uuid/:slug` pages emit a canonical URL, meta description, robots, and Open Graph tags when Publishable `1.15` or newer is loaded. Canonical URLs use `/terms/` or `/privacy/` to match the document. Preview stays `noindex,nofollow`. Hosts on older Publishable keep the previous layout tags. Hosts that load Publishable `1.15` need that gem's `first_published_at` column on publishables.
+
+Continue still sends people home when `return_to` is missing, unsafe, or the Agree path. After a successful Agree, Continue drops that consumed `return_to` so FlatPack `0.2.33` does not keep it on the next redirect. Acceptance, Agree, and the gate are unchanged.
+
 ## Upgrade from 0.34.0 to 0.35.0
 
 No Terms schema change. Pin `0.35.0`.
