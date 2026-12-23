@@ -18,7 +18,7 @@ This addon ships the **data shape, domain helpers, clickwrap Agree screen, embed
 - **Domain helpers** on `RecordingStudioTermsAndConditions`: `current_published_for` / `current_published_by_kind`, `pending_published_list` / `pending_published_for`, `accepted?`, `accepted_any?`, `accept!`, `requires_acceptance?`, `reaccepting?`, `reaccepting_actors_for`
 - **Recording Studio API capability actions** (when Recording Studio API is loaded). Public reads: `terms_pending_published_list`, `terms_current_published_for`, `terms_accepted`. Admin authoring (operations API only): `terms_documents`, `terms_create`, `terms_update`, `terms_outline`, `terms_section`, `terms_clause`, `terms_changes`, `terms_preview`, `terms_add_section`, `terms_edit_section`, `terms_move_section`, `terms_remove_section`, `terms_add_clause`, `terms_edit_clause`, `terms_move_clause`, `terms_remove_clause`, `terms_release`, `terms_update_publishing`. Public and other non-operations named APIs do not register authoring. MCP hosts include `RecordingStudioTermsAndConditions::McpCopy.tool_names(api: :public)` and `api: :operations`. There is no accept action. This gem does not depend on Recording Studio API or MCP at runtime. Metrics stay on `RecordingStudioMetrics.register` (`metrics.rb`).
 - **Published hook** `published.recording_studio_terms_and_conditions` after a Terms recording becomes currently published, including a Privacy Policy. Payload is `recording_id` and `terms_id` only. Hosts can still subscribe, call `reaccepting_actors_for`, drop staff, and send their own mail. That list is empty for a Privacy Policy. The gate redirects the next signed-in request only when Terms and Conditions are pending.
-- **Terms update notice** when Recording Studio Notifications is loaded. The gem registers `terms_reacceptance` (`scope: :global`) and notifies each person `reaccepting_actors_for` returns. The title is "Terms and conditions have been updated". The link is the Agree screen. Hosts without Notifications skip this. Hosts that already send this notice can drop their custom glue.
+- **Terms update notice** when Recording Studio Notifications is loaded. The gem registers `terms_reacceptance` (`scope: :global`, `audience: :user`) and notifies each person `reaccepting_actors_for` returns. The title is "Terms and conditions have been updated". The link is the Agree screen. Hosts without Notifications skip this. Hosts that already send this notice can drop their custom glue.
 - **Agree screen** for the pending live Terms and Conditions (**Agree and continue**, no checkbox). A Privacy Policy is not on this screen. No PageNav, no “By continuing…” line, and no version date under the heading. The pending document opens from a Flatpack button labeled “View terms and conditions” (`accept.view_terms`) into a Flatpack modal that shows the document title, the version date, and the full wording. The screen is a narrow column. The title, the document button, and **Agree and continue** are centered in that column. The modal wording stays left-aligned. That action stays after someone has already agreed, and a second continue does not change the receipt time. The action `accept!`s the pending live Terms and Conditions. The first visit says “Terms and Conditions”. An earlier accepted version says “We have updated our terms and conditions.”
 - **Host helper** `recording_studio_terms_agree` / `recording_studio_terms_agree(inside_form: true)` — Flatpack checkbox only, HTML `required`. Wraps in `mt-3 mb-6` so there is a comfortable gap before the host Agree / Accept button. Pass `link_terms: true` to link “terms” in the same tab. Render `recording_studio_terms_privacy_link` for a new-tab link to the published Privacy Policy. That link is not part of the agreement sentence and does not write a receipt. Prefer `recording_studio_terms_agree_button` (Flatpack primary) for the CTA. On submit, call `accept!` for each pending live Terms and Conditions version
 - **Host helper** `recording_studio_terms_continue_notice` — “By continuing, you agree to [app name]'s Terms & Conditions”. Default size is `:xs` with muted Flatpack copy. The notice sits in `mt-3 mb-3` above the button that follows it (signup **Sign up**, or a host form). The gem Agree screen does not render this line. The Terms words open a Flatpack Modal. Pass `link: false` for plain text. Put `recording_studio_terms_privacy_link` next to the notice when the host wants a Privacy Policy link. On a host POST that uses the helper, `accept!` each pending live Terms and Conditions version with `{ "source" => "continue_notice" }`
@@ -199,6 +199,10 @@ Do not translate stored Terms bodies or version titles. Those are data. Buttons,
 Add [Recording Studio Internationalization](https://github.com/bowerbird-app/RecordingStudio_Internationalization) on the host when you want a language selector. This gem does not declare the host's languages.
 
 Staff Admin screens (Terms hub, versions, who agreed, edit/new forms) stay English. The document kind name on those screens follows `kinds.terms` and `kinds.privacy`. Drafts, editing, release, per-document agreement history (who-agreed show), and the people page need Accessible `:admin` on the admin root. The Terms listing and the Admin hub Who agreed screen (`/admin/screens/recording_studio_terms_acceptances`) stay on `:view`: view users still see who agreed, with emails and dates. A role refusal is `You're not allowed to do this action` (`errors.not_allowed`).
+
+## Upgrading from 0.34.0
+
+Bump to **0.35.0**. No Terms schema change. When Recording Studio Notifications is loaded, `terms_reacceptance` registers with that gem's key API and `audience: :user`. Hosts that load Notifications need `0.32.1` or newer and the Notifications translation-key migration. Hosts without Notifications need no change. Acceptance, Agree, and the gate are unchanged.
 
 ## Upgrading from 0.33.0
 
@@ -607,10 +611,10 @@ See the [FlatPack README](https://github.com/bowerbird-app/flatpack) for full do
 | PostgreSQL      | 16      |
 | TailwindCSS     | 4       |
 | RecordingStudio | 7 (`>= 7.0`, `< 8.0` in the gemspec; dummy GitHub tag `v7.8.0`) |
-| Accessible      | gemspec `>= 0.44.0`, `< 2.0`; dummy GitHub tag `v0.58.0` |
+| Accessible      | gemspec `>= 0.44.0`, `< 2.0`; dummy GitHub tag `v0.64.0` |
 | Admin           | gemspec `>= 2.25.0`, `< 3.0`; dummy GitHub tag `v2.25.0` |
 | Trashable       | dummy GitHub tag `v1.3.0` (`require: false`; `Recording.kept`) |
-| Users           | dummy GitHub tag `v0.42.1` only. Not a gemspec dependency |
+| Users           | dummy GitHub tag `v0.47.5` only. Not a gemspec dependency |
 | Publishable     | gemspec `>= 1.0.0`, `< 2.0`; dummy GitHub tag `v1.5.0` |
 | Attachable      | dummy GitHub tag `v0.34.0` (Users Profile needs it) |
 | API             | not a gemspec dependency; GitHub tag `v1.21.2` (Publishable 1.5 and Attachable 0.34 require it) |
@@ -620,9 +624,9 @@ See the [FlatPack README](https://github.com/bowerbird-app/flatpack) for full do
 | Metrics         | gemspec `>= 0.9.0`, `< 2.0`; dummy GitHub tag `v0.10.0` |
 | Moveable        | gemspec `>= 5.0`, `< 7.0`; dummy GitHub tag `v6.1.0` |
 | Icons           | dummy GitHub tag `v0.5.0` |
-| FlatPack        | gemspec `>= 0.2.4`; dummy GitHub tag `v0.2.4` |
+| FlatPack        | gemspec `>= 0.2.4`; dummy GitHub tag `v0.2.33` |
 | Broadcasts      | dummy GitHub tag `v0.7.0` (`require: false`; outline order test) |
-| Notifications   | dummy GitHub tag `v0.21.0` (Users email codes) |
+| Notifications   | dummy GitHub tag `v0.32.1` (Users lockout notices) |
 | Internationalization | dummy GitHub tag `v0.3.0` (not in the gemspec) |
 | Devise          | latest  |
 

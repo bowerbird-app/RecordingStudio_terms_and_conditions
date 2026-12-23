@@ -144,7 +144,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     ].each do |value|
       post recording_studio_terms_and_conditions.acceptance_path, params: { return_to: value }
 
-      assert_redirected_to "/", value
+      assert_continue_falls_back_to_root(value)
     end
   end
 
@@ -153,7 +153,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     post recording_studio_terms_and_conditions.acceptance_path,
          params: { return_to: "#{agree}/../acceptance" }
 
-    assert_redirected_to "/"
+    assert_continue_falls_back_to_root
   end
 
   test "continue treats a percent-encoded dotted agree return_to as root" do
@@ -161,7 +161,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     post recording_studio_terms_and_conditions.acceptance_path,
          params: { return_to: "#{agree}/%2E%2E/acceptance" }
 
-    assert_redirected_to "/"
+    assert_continue_falls_back_to_root
   end
 
   test "continue rejects off-site and unsafe return_to values and falls back to root" do
@@ -177,7 +177,7 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
     ].each do |value|
       post recording_studio_terms_and_conditions.acceptance_path, params: { return_to: value }
 
-      assert_redirected_to "/", value
+      assert_continue_falls_back_to_root(value)
     end
   end
 
@@ -322,6 +322,16 @@ class AcceptTermsTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  # FlatPack 0.2.33 copies a same-origin return_to onto the fallback redirect.
+  # Continue still has to land on `/`, not the Agree screen or an unsafe URL.
+  def assert_continue_falls_back_to_root(message = nil)
+    assert_response :redirect, message
+    location = URI.parse(response.location)
+    assert_equal "/", location.path, message
+    follow_redirect!
+    assert_response :success, message
+  end
 
   def visit_agree_with_stored_location(path)
     Warden.on_next_request do |proxy|

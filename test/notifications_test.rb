@@ -63,7 +63,12 @@ class NotificationsTest < Minitest::Test
       RecordingStudioTermsAndConditions::Notifications.install!
 
       type = stub.registered_types.fetch(:terms_reacceptance)
-      assert_equal "Terms update", type[:label]
+      assert_equal "recording_studio.terms_and_conditions.notifications.reacceptance.label", type[:label_key]
+      assert_equal "recording_studio.terms_and_conditions.notifications.reacceptance.title", type[:title_key]
+      assert_equal "recording_studio.terms_and_conditions.notifications.reacceptance.body", type[:body_key]
+      assert_equal "recording_studio.terms_and_conditions.notifications.reacceptance.trigger", type[:trigger_key]
+      assert_equal [], type[:params]
+      assert_equal :user, type[:audience]
       assert_equal :global, type[:scope]
       assert_equal [:in_app], type[:default_channels]
       assert stub.registered_scopes.key?(:terms_reaccepting_actors)
@@ -93,7 +98,9 @@ class NotificationsTest < Minitest::Test
       payload = stub.fan_outs.first
       assert_equal :terms_reaccepting_actors, payload[:recipient_scope]
       assert_equal :terms_reacceptance, payload[:notification_type]
-      assert_equal "Terms and conditions have been updated", payload[:title]
+      assert_equal({}, payload[:params])
+      refute payload.key?(:title)
+      refute payload.key?(:body)
       assert_equal "/recording_studio_terms_and_conditions/acceptance", payload[:url]
       assert_equal "terms_reacceptance:terms-1", payload[:idempotency_key]
     end
