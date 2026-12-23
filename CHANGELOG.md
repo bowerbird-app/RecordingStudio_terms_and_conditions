@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-23
+
+### Changed
+- When Recording Studio Notifications is loaded, `terms_reacceptance` registers with Notifications `0.32.1` keys (`label_key`, `description_key`, `title_key`, `body_key`, `trigger_key`, `params: []`) and `audience: :user`. Delivery still uses `notify_fan_out`. Title and body come from the registered keys. This gem still does not depend on Notifications. There is no admin Terms notification.
+- The dummy pins Notifications `v0.32.1`, Flatpack `v0.2.33`, Users `v0.47.5`, and Accessible `v0.64.0`. Users `0.47` is the dummy pin that registers lockout notices on the Notifications key API. Users `0.45` requires Accessible `>= 0.64.0`. Development also pins Accessible `v0.64.0` and Flatpack `v0.2.33`. Gemspec Flatpack stays `>= 0.2.4`. FlatPack `0.2.33` may keep a same-origin `return_to` on the Continue fallback redirect to `/`.
+
+### Upgrade notes (0.34.0 → 0.35.0)
+- No Terms migration. Pin `0.35.0`.
+- Hosts that load Recording Studio Notifications need `0.32.1` or newer, with that gem's translation-key migration. Re-register happens at boot. The type key stays `terms_reacceptance`. Copy stays under `recording_studio.terms_and_conditions.notifications.reacceptance`.
+- Hosts without Notifications boot as before. Acceptance, Agree, and the gate are unchanged.
+
 ## [0.34.0] - 2026-12-22
 
 ### Added
@@ -1014,7 +1025,8 @@ New addons copied from this template are born on Recording Studio 4.x.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/bowerbird-app/RecordingStudio_terms_and_conditions/compare/v0.31.0...v0.32.0

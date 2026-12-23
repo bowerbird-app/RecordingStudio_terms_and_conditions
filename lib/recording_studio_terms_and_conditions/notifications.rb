@@ -8,7 +8,13 @@ module RecordingStudioTermsAndConditions
     TYPE_OPTIONS = {
       category: :terms, icon: :document_text, default_channels: [:in_app],
       available_channels: %i[in_app email], allowed_cadences: [:individual],
-      default_cadence: :individual, required_cadence: :individual, scope: :global
+      default_cadence: :individual, required_cadence: :individual, scope: :global,
+      audience: :user, params: [],
+      label_key: "recording_studio.terms_and_conditions.notifications.reacceptance.label",
+      description_key: "recording_studio.terms_and_conditions.notifications.reacceptance.description",
+      title_key: "recording_studio.terms_and_conditions.notifications.reacceptance.title",
+      body_key: "recording_studio.terms_and_conditions.notifications.reacceptance.body",
+      trigger_key: "recording_studio.terms_and_conditions.notifications.reacceptance.trigger"
     }.freeze
 
     class << self
@@ -52,12 +58,7 @@ module RecordingStudioTermsAndConditions
       private
 
       def register!
-        RecordingStudioNotifications.register_notification_type(
-          TYPE_KEY,
-          **TYPE_OPTIONS,
-          label: Copy.t("notifications.reacceptance.label"),
-          description: Copy.t("notifications.reacceptance.description")
-        )
+        RecordingStudioNotifications.register_notification_type(TYPE_KEY, **TYPE_OPTIONS)
         RecordingStudioNotifications.register_recipient_scope(RECIPIENT_SCOPE) do |context|
           reaccepting_actors(context)
         end
@@ -97,8 +98,7 @@ module RecordingStudioTermsAndConditions
         {
           recipient_scope: RECIPIENT_SCOPE, notification_type: TYPE_KEY,
           recording: recording, notifiable: terms, url: acceptance_path,
-          title: Copy.t("notifications.reacceptance.title"),
-          body: Copy.t("notifications.reacceptance.body"),
+          params: {},
           idempotency_key: idempotency_key(terms_id)
         }
       end

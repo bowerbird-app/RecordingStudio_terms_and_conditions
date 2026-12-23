@@ -16,6 +16,12 @@ Then:
 - Enable Admin `section :terms` on an Admin root and grant Accessible access.
 - Publish with Publishable `QuickActions` on term show, or the Publish settings hub. Do not add a custom publish action.
 
+## Upgrade from 0.34.0 to 0.35.0
+
+No Terms schema change. Pin `0.35.0`.
+
+When Recording Studio Notifications is loaded, `terms_reacceptance` registers with `audience: :user` and Notifications `0.32.1` keys. Hosts that load Notifications need `0.32.1` or newer and that gem's translation-key migration. Hosts without Notifications boot as before. Acceptance, Agree, and the gate are unchanged.
+
 ## Upgrade from 0.33.0 to 0.34.0
 
 No Terms schema change. Pin `0.34.0`.

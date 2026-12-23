@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioTermsAndConditionsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.34.0", ::RecordingStudioTermsAndConditions::VERSION
+    assert_equal "0.35.0", ::RecordingStudioTermsAndConditions::VERSION
   end
 
   def test_engine_exists
@@ -56,8 +56,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
 
     assert_includes gemfile, 'gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
     assert_includes root_gemfile, 'gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
-    assert_includes gemfile, 'gem "recording_studio_accessible", "~> 0.58", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.58.0"'
-    assert_includes root_gemfile, 'gem "recording_studio_accessible", "~> 0.58", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.58.0"'
+    assert_includes gemfile, 'gem "recording_studio_accessible", "~> 0.64", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.64.0"'
+    assert_includes root_gemfile, 'gem "recording_studio_accessible", "~> 0.64", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.64.0"'
     assert_includes gemfile, 'gem "recording_studio_attachable", "~> 0.34", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.34.0"'
     assert_includes root_gemfile, 'gem "recording_studio_attachable", "~> 0.34", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.34.0"'
     assert_includes gemfile, 'gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"'
@@ -81,7 +81,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes root_gemfile, 'gem "recording_studio_trashable", "~> 1.3", github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.3.0"'
     assert_match(/recording_studio_trashable.*,\n\s+require: false/, gemfile)
     assert_match(/recording_studio_trashable.*,\n\s+require: false/, root_gemfile)
-    assert_includes gemfile, 'gem "recording_studio_user", "~> 0.42", github: "bowerbird-app/RecordingStudio_users", tag: "v0.42.1"'
+    assert_includes gemfile, 'gem "recording_studio_user", "~> 0.47", github: "bowerbird-app/RecordingStudio_users", tag: "v0.47.5"'
     refute_includes root_gemfile, "recording_studio_user"
     assert_includes gemfile, 'gem "puma", "8.1.2"'
     assert_includes root_gemfile, 'gem "puma", "8.1.2"'
@@ -91,8 +91,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes gemfile, 'gem "recording_studio_root_switchable", "~> 0.17", github: "bowerbird-app/RecordingStudio_root_switchable", tag: "v0.17.0"'
     assert_includes gemfile, 'gem "recording_studio_cache", "~> 0.8", github: "bowerbird-app/RecordingStudio_cache", tag: "v0.8.0"'
     assert_includes root_gemfile, 'gem "recording_studio_cache", "~> 0.8", github: "bowerbird-app/RecordingStudio_cache", tag: "v0.8.0"'
-    assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.4"'
-    assert_includes root_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.4"'
+    assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.33"'
+    assert_includes root_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.33"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_Internationalization", tag: "v0.3.0"'
     refute_includes gemspec, "recording_studio_internationalization"
     refute_includes gemfile, "recording_studio/v3.0.0"
@@ -100,7 +100,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes gemfile, 'tag: "v0.5.3"'
     refute_includes gemfile, 'tag: "0.3.1"'
     notifications_line = gemfile.lines.find { |line| line.include?('gem "recording_studio_notifications"') }
-    assert_includes notifications_line, 'gem "recording_studio_notifications", "~> 0.21", github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.21.0"'
+    assert_includes notifications_line, 'gem "recording_studio_notifications", "~> 0.32", github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.32.1"'
     refute_includes notifications_line, "require: false"
   end
   # rubocop:enable Layout/LineLength
@@ -119,6 +119,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes schema, "create_table \"recording_studio_user_password_failures\""
     assert_includes schema, "create_table \"recording_studio_user_sign_in_locks\""
     assert_includes schema, "create_table \"recording_studio_user_sign_in_links\""
+    assert_includes schema, "pending_profile_attributes"
+    assert_includes schema, "title_key"
     assert_includes seeds, "skip_confirmation!"
     assert_includes helper, "skip_confirmation!"
   end
@@ -1090,10 +1092,14 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     notes = File.read(File.expand_path("../MIGRATION_NOTES.md", __dir__))
     readme = File.read(File.expand_path("../README.md", __dir__))
 
+    assert_includes changelog, "## [0.35.0]"
+    assert_includes changelog, "Upgrade notes (0.34.0 → 0.35.0)"
+    assert_includes changelog, "audience: :user"
+    assert_includes changelog, "compare/v0.35.0...HEAD"
+    assert_includes changelog, "compare/v0.34.0...v0.35.0"
     assert_includes changelog, "## [0.34.0]"
     assert_includes changelog, "Upgrade notes (0.33.0 → 0.34.0)"
     assert_includes changelog, "terms_reacceptance"
-    assert_includes changelog, "compare/v0.34.0...HEAD"
     assert_includes changelog, "compare/v0.33.0...v0.34.0"
     assert_includes changelog, "## [0.33.0]"
     assert_includes changelog, "Upgrade notes (0.32.0 → 0.33.0)"
@@ -1169,6 +1175,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes changelog, "## [0.18.0]"
     assert_includes changelog, "Upgrade notes (0.17.0 → 0.18.0)"
     assert_includes changelog, "compare/v0.18.0...v0.19.0"
+    assert_includes notes, "Upgrade from 0.34.0 to 0.35.0"
     assert_includes notes, "Upgrade from 0.33.0 to 0.34.0"
     assert_includes notes, "Upgrade from 0.32.0 to 0.33.0"
     assert_includes notes, "Upgrade from 0.31.0 to 0.32.0"
@@ -1191,6 +1198,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes notes, "McpCopy.tool_names(api: :operations)"
     assert_includes notes, "Upgrade from 0.23.0 to 0.24.0"
     assert_includes notes, "users_after_auth_path"
+    assert_includes readme, "Upgrading from 0.34.0"
     assert_includes readme, "Upgrading from 0.33.0"
     assert_includes readme, "Upgrading from 0.32.0"
     assert_includes readme, "Upgrading from 0.31.0"

@@ -15,8 +15,14 @@ class TermsReacceptanceNotificationTest < ActiveSupport::TestCase
   test "boot registers one user terms reacceptance type" do
     type = RecordingStudioNotifications.notification_types.fetch(:terms_reacceptance)
 
-    assert_equal "Terms update", type.label
-    assert_equal "When published terms change and you need to agree again.", type.description
+    assert_equal :user, type.audience
+    assert type.user?
+    refute type.admin?
+    assert_equal "Terms update", type.localized_label
+    assert_equal "When published terms change and you need to agree again.", type.localized_description
+    assert_equal "recording_studio.terms_and_conditions.notifications.reacceptance.title", type.title_key
+    assert_equal "recording_studio.terms_and_conditions.notifications.reacceptance.body", type.body_key
+    assert_equal [], type.params
     assert_equal :global, type.scope
     assert_equal [:in_app], type.default_channels
     assert_includes type.available_channels, :in_app
