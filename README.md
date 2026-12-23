@@ -26,7 +26,7 @@ This addon ships the **data shape, domain helpers, clickwrap Agree screen, embed
 - **Signup pieces** the host wires: partial `recording_studio_terms_and_conditions/signup_notice` and callable `SignupRegistration`. The partial renders `recording_studio_terms_continue_notice` only when live documents exist. `call(user:, method:)` `accept!`s each pending live version with `{ "source" => "signup", "method" => method }` for `:password`, `:oauth`, and `:otp`. The dummy appends the partial to `signup_notice_partials` and registers the callable with `after_registration`. On Users >= 0.37.0, Terms hooks `config.after_auth_path` so sign-in and sign-up land on Agree while Terms are pending. Set `config.users_after_auth_path = false` to wire that yourself
 - **Who agreed** lists acceptance rows. `config.actor_name_search` is an optional callable the host uses to match names and email. The dummy searches the user and profile tables
 - **Admin** create/edit Terms or Privacy Policy (Type select; New blocked when that kind already exists). A document opens on four PageNav views: Current, Edit, Unreleased changes, and Agreement history. Publishable `QuickActions` stay on Current when the document has no outline. SoleLive is per kind
-- **Public Terms URL** at `/terms/:uuid/:slug` and **Privacy Policy** at `/privacy/:uuid/:slug` via Publishable. Search and share tags render when those fields are set
+- **Public Terms URL** at `/terms/:uuid/:slug` and **Privacy Policy** at `/privacy/:uuid/:slug` via Publishable. Those pages emit a canonical URL, meta description, robots, and Open Graph tags. Preview is `noindex,nofollow`.
 - **FlatPack** UI component library for all views
 - **Dummy app** (`test/dummy/`) with a FlatPack sign-in screen, a home page on Recording Studio's default layout, mounted Recording Studio routes, and FlatPack's built-in rounded theme
 
@@ -615,9 +615,9 @@ See the [FlatPack README](https://github.com/bowerbird-app/flatpack) for full do
 | Admin           | gemspec `>= 2.25.0`, `< 3.0`; dummy GitHub tag `v2.25.0` |
 | Trashable       | dummy GitHub tag `v1.3.0` (`require: false`; `Recording.kept`) |
 | Users           | dummy GitHub tag `v0.47.5` only. Not a gemspec dependency |
-| Publishable     | gemspec `>= 1.0.0`, `< 2.0`; dummy GitHub tag `v1.5.0` |
+| Publishable     | gemspec `>= 1.0.0`, `< 2.0`; dummy GitHub tag `v1.15.1` |
 | Attachable      | dummy GitHub tag `v0.34.0` (Users Profile needs it) |
-| API             | not a gemspec dependency; GitHub tag `v1.21.2` (Publishable 1.5 and Attachable 0.34 require it) |
+| API             | not a gemspec dependency; GitHub tag `v1.21.2` (Publishable 1.15 and Attachable 0.34 require it) |
 | Root Switchable | dummy GitHub tag `v0.17.0` |
 | Cache           | dummy GitHub tag `v0.8.0` (Users / Root Switchable rate limits) |
 | Logs            | dummy GitHub tag `v0.9.0` (API 1.21 requires it; not in this gemspec) |

@@ -60,8 +60,8 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes root_gemfile, 'gem "recording_studio_accessible", "~> 0.64", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.64.0"'
     assert_includes gemfile, 'gem "recording_studio_attachable", "~> 0.34", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.34.0"'
     assert_includes root_gemfile, 'gem "recording_studio_attachable", "~> 0.34", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.34.0"'
-    assert_includes gemfile, 'gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"'
-    assert_includes root_gemfile, 'gem "recording_studio_publishable", "~> 1.5", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"'
+    assert_includes gemfile, 'gem "recording_studio_publishable", "~> 1.15", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.15.1"'
+    assert_includes root_gemfile, 'gem "recording_studio_publishable", "~> 1.15", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.15.1"'
     assert_includes gemfile, 'gem "recording_studio_broadcasts", "~> 0.7", github: "bowerbird-app/RecordingStudio_broadcasts", tag: "v0.7.0"'
     assert_includes gemfile, 'gem "recording_studio_admin", "~> 2.25", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.0"'
     assert_includes root_gemfile, 'gem "recording_studio_admin", "~> 2.25", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.25.0"'
@@ -340,7 +340,10 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes layout, "url: back_url"
     refute_includes layout, "url: anchor_url"
     refute_includes layout, "max-w-3xl"
-    assert_includes layout, "publishable_head_tags"
+    refute_includes layout, "publishable_head_tags"
+    assert_includes layout, "content_for(:document_title)"
+    assert_includes layout, "content_for(:og_title)"
+    assert_includes layout, "content_for(:og_url)"
     assert_includes layout, "skip_page_nav"
     assert_includes layout, "publishable_document_title"
     assert_includes layout, "page_nav_button_group"
@@ -476,6 +479,7 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     assert_includes table_page, "def paginate_table"
     assert_includes table_page, "overflow: :last_page"
     date_helper = engine_source("app/helpers/recording_studio_terms_and_conditions/terms_date_helper.rb")
+    assert_includes application_helper, "include PublishedHeadTagsHelper"
     assert_includes application_helper, "include TermsDateHelper"
     assert_includes application_helper, "def terms_skip_page_nav"
     assert_includes application_helper, "skip_page_nav"
@@ -548,11 +552,14 @@ class RecordingStudioTermsAndConditionsTest < Minitest::Test
     refute_includes admin_show, 'text: "Publish"'
     refute_includes admin_show, "Public page"
     assert_includes public_show, "publishable_preview_badge"
+    assert_includes public_show, "terms_published_head_tags"
+    assert_includes public_show, "content_for :head"
     assert_includes public_show, "@terms&.title.presence"
     assert_includes public_show, "layout_heading"
     assert_includes public_show, "heading: false"
     refute_includes public_show, '|| "Terms"'
     refute_includes public_show, "publishable_document_title"
+    refute_includes public_show, "seo_head_tags"
     assert_includes application_helper, "def terms_publishable_quick_actions"
     assert_includes application_helper, "EnsureChild"
     assert_includes controller, "RecordingStudioPublishable::ApplicationHelper"

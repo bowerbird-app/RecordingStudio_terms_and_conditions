@@ -6,6 +6,7 @@ module RecordingStudioTermsAndConditions
     include ContinueNoticeHelper
     include DocumentNavHelper
     include OutlineHelper
+    include PublishedHeadTagsHelper
     include TablePaginationHelper
     include TermsDateHelper
 

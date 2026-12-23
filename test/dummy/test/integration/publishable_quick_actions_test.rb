@@ -125,7 +125,8 @@ class PublishableQuickActionsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Quiet copy"
     assert_includes response.body, "Whisper in the booth."
     assert_includes response.body, "Preview"
-    assert_includes response.body, 'content="noindex,nofollow"'
+    assert_select "meta[name=robots][content=?]", "noindex,nofollow"
+    assert_select "meta[name=robots]", count: 1
   end
 
   test "live public terms do not show the Preview badge" do

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Public `/terms/:uuid/:slug` and `/privacy/:uuid/:slug` pages write Publishable search and share tags from the page itself. Canonical URLs use `/terms/` or `/privacy/` to match the document. Preview stays `noindex,nofollow`. The dummy pins Recording Studio Publishable `v1.15.1`. Flatpack stays on `v0.2.33`.
+- Continue still sends people home when `return_to` is missing, unsafe, or the Agree path. After Flatpack `v0.2.33`, Continue drops that consumed `return_to` so the next redirect stays on the chosen page.
+
 ## [0.35.0] - 2026-12-23
 
 ### Changed
